@@ -6,6 +6,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { randomUUID } from "crypto";
 import { chatRoutes, productRoutes } from "./src/presentation/routes/index.js";
+import { authRoutes } from "./src/modules/auth/index.js";
 
 dotenv.config();
 
@@ -88,6 +89,7 @@ app.use((req, res, next) => {
 app.use("/api", writeLimiter);
 app.use("/api/products", productRoutes); // Product routes
 app.use("/api/chat", chatLimiter, chatRoutes);
+app.use("/api/v1/auth", authRoutes);
 
 app.get("/health", (req, res) => {
   res.status(200).json({
