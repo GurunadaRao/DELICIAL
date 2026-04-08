@@ -1,0 +1,409 @@
+import { useState } from "react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  User,
+  Users,
+} from "lucide-react";
+import { toast } from "react-hot-toast";
+import Navbar from "../components/navbar";
+import Footer from "../components/Footer";
+import { isNonEmpty, isValidEmail, isValidPhone10 } from "../utils/validators";
+
+const steps = [
+  {
+    id: 1,
+    title: "Guest Details",
+    subtitle: "Who is visiting",
+  },
+  {
+    id: 2,
+    title: "Schedule",
+    subtitle: "Pick date and time",
+  },
+  {
+    id: 3,
+    title: "Preferences",
+    subtitle: "Special requests",
+  },
+  {
+    id: 4,
+    title: "Review",
+    subtitle: "Confirm booking",
+  },
+];
+
+function Reservation() {
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    guests: "2",
+    date: "",
+    time: "",
+    occasion: "Casual Dining",
+    notes: "",
+  });
+  const [step, setStep] = useState(1);
+
+  const stepValidation = (currentStep) => {
+    if (currentStep === 1) {
+      if (!isNonEmpty(form.name)) return "Please enter your name";
+      if (!isValidPhone10(form.phone)) {
+        return "Enter a valid 10-digit phone number";
+      }
+      if (!isValidEmail(form.email)) return "Enter a valid email";
+    }
+
+    if (currentStep === 2) {
+      if (!form.date) return "Please select a date";
+      if (!form.time) return "Please select a time";
+      if (Number(form.guests) < 1) return "Guests must be at least 1";
+    }
+
+    return null;
+  };
+
+  const nextStep = () => {
+    const error = stepValidation(step);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    setStep((prev) => Math.min(4, prev + 1));
+  };
+
+  const prevStep = () => {
+    setStep((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const error = stepValidation(1) || stepValidation(2);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    toast.success("Reservation request submitted successfully");
+    setForm({
+      name: "",
+      phone: "",
+      email: "",
+      guests: "2",
+      date: "",
+      time: "",
+      occasion: "Casual Dining",
+      notes: "",
+    });
+    setStep(1);
+  };
+
+  return (
+    <div className="app-page-bg">
+      <Navbar />
+      <main className="app-page-main">
+        <section className="app-surface-card p-6 sm:p-8">
+          <p className="app-kicker">Dining</p>
+          <h1 className="app-title">Reservation</h1>
+          <p className="app-subtitle">
+            Book in minutes with our guided multi-step flow.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-8">
+            <div className="lg:hidden mb-5">
+              <ol className="flex items-stretch gap-2 overflow-x-auto pb-2">
+                {steps.map((item) => {
+                  const isActive = step === item.id;
+                  const isDone = step > item.id;
+
+                  return (
+                    <li key={`mobile-${item.id}`} className="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setStep(item.id)}
+                        className={`min-w-[150px] rounded-xl border px-3 py-2 text-left transition ${
+                          isActive
+                            ? "border-red-300 bg-red-50"
+                            : "border-stone-200 bg-white"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`h-6 w-6 rounded-full grid place-items-center text-xs font-bold ${
+                              isDone
+                                ? "bg-green-100 text-green-700"
+                                : isActive
+                                  ? "bg-red-600 text-white"
+                                  : "bg-stone-200 text-stone-700"
+                            }`}
+                          >
+                            {isDone ? <CheckCircle2 size={12} /> : item.id}
+                          </span>
+                          <p className="text-sm font-semibold text-stone-900">
+                            {item.title}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            <div className="grid lg:grid-cols-[280px_1fr] gap-6">
+              <aside className="hidden lg:block rounded-2xl border border-black/10 bg-stone-50 p-4 sm:p-5 h-fit">
+                <ol className="space-y-3">
+                  {steps.map((item, index) => {
+                    const isActive = step === item.id;
+                    const isDone = step > item.id;
+
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => setStep(item.id)}
+                          className={`w-full text-left rounded-xl p-3 transition ${
+                            isActive
+                              ? "bg-white border border-red-200 shadow-sm"
+                              : "hover:bg-white/70"
+                          }`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div
+                              className={`mt-0.5 h-7 w-7 rounded-full grid place-items-center text-xs font-bold ${
+                                isDone
+                                  ? "bg-green-100 text-green-700"
+                                  : isActive
+                                    ? "bg-red-600 text-white"
+                                    : "bg-stone-200 text-stone-700"
+                              }`}
+                            >
+                              {isDone ? <CheckCircle2 size={14} /> : item.id}
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-stone-900">
+                                {item.title}
+                              </p>
+                              <p className="text-xs text-stone-500 mt-0.5">
+                                {item.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                        </button>
+
+                        {index < steps.length - 1 && (
+                          <div className="ml-6 mt-1 h-4 w-px bg-stone-300" />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </aside>
+
+              <div className="rounded-2xl border border-black/10 p-5 sm:p-6">
+                {step === 1 && (
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <h2 className="text-2xl font-bold text-stone-900">
+                        Guest Details
+                      </h2>
+                      <p className="text-stone-600 text-sm mt-1">
+                        Tell us who will be visiting.
+                      </p>
+                    </div>
+                    <Field
+                      label="Full Name"
+                      value={form.name}
+                      onChange={(v) => setForm((p) => ({ ...p, name: v }))}
+                      icon={User}
+                    />
+                    <Field
+                      label="Phone"
+                      value={form.phone}
+                      onChange={(v) => setForm((p) => ({ ...p, phone: v }))}
+                      type="tel"
+                    />
+                    <div className="sm:col-span-2">
+                      <Field
+                        label="Email"
+                        value={form.email}
+                        onChange={(v) => setForm((p) => ({ ...p, email: v }))}
+                        type="email"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <h2 className="text-2xl font-bold text-stone-900">
+                        Schedule
+                      </h2>
+                      <p className="text-stone-600 text-sm mt-1">
+                        Choose your preferred slot.
+                      </p>
+                    </div>
+                    <Field
+                      label="Date"
+                      value={form.date}
+                      onChange={(v) => setForm((p) => ({ ...p, date: v }))}
+                      type="date"
+                      icon={CalendarDays}
+                    />
+                    <Field
+                      label="Time"
+                      value={form.time}
+                      onChange={(v) => setForm((p) => ({ ...p, time: v }))}
+                      type="time"
+                      icon={Clock3}
+                    />
+                    <Field
+                      label="Guests"
+                      value={form.guests}
+                      onChange={(v) => setForm((p) => ({ ...p, guests: v }))}
+                      type="number"
+                      min="1"
+                      icon={Users}
+                    />
+                    <label className="block">
+                      <span className="block text-sm font-medium text-stone-700 mb-1">
+                        Occasion
+                      </span>
+                      <select
+                        value={form.occasion}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, occasion: e.target.value }))
+                        }
+                        className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-red-400 bg-white"
+                      >
+                        <option>Casual Dining</option>
+                        <option>Birthday</option>
+                        <option>Anniversary</option>
+                        <option>Business Meal</option>
+                        <option>Family Gathering</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div>
+                    <h2 className="text-2xl font-bold text-stone-900">
+                      Preferences
+                    </h2>
+                    <p className="text-stone-600 text-sm mt-1">
+                      Share any special requests with us.
+                    </p>
+                    <div className="mt-4">
+                      <label className="block text-sm font-medium text-stone-700 mb-1">
+                        Notes
+                      </label>
+                      <textarea
+                        value={form.notes}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, notes: e.target.value }))
+                        }
+                        rows={7}
+                        className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-red-400"
+                        placeholder="Window seat, child chair, no onion/garlic, celebration setup, etc."
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {step === 4 && (
+                  <div>
+                    <h2 className="text-2xl font-bold text-stone-900">
+                      Review Booking
+                    </h2>
+                    <p className="text-stone-600 text-sm mt-1">
+                      Confirm the details below before submission.
+                    </p>
+
+                    <div className="mt-5 grid sm:grid-cols-2 gap-3 text-sm">
+                      <ReviewItem label="Name" value={form.name || "-"} />
+                      <ReviewItem label="Phone" value={form.phone || "-"} />
+                      <ReviewItem label="Email" value={form.email || "-"} />
+                      <ReviewItem label="Guests" value={form.guests || "-"} />
+                      <ReviewItem label="Date" value={form.date || "-"} />
+                      <ReviewItem label="Time" value={form.time || "-"} />
+                      <ReviewItem
+                        label="Occasion"
+                        value={form.occasion || "-"}
+                      />
+                      <ReviewItem
+                        label="Notes"
+                        value={form.notes || "No special requests"}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-6 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={prevStep}
+                    disabled={step === 1}
+                    className="inline-flex items-center gap-1 rounded-xl border border-stone-300 px-4 py-2 text-stone-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-stone-100"
+                  >
+                    <ChevronLeft size={16} /> Back
+                  </button>
+
+                  {step < 4 ? (
+                    <button
+                      type="button"
+                      onClick={nextStep}
+                      className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-5 py-2.5 text-white font-semibold hover:bg-red-700"
+                    >
+                      Next <ChevronRight size={16} />
+                    </button>
+                  ) : (
+                    <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-white font-semibold hover:bg-red-700">
+                      <Users size={16} /> Confirm Reservation
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function Field({ label, value, onChange, type = "text", min, icon: Icon }) {
+  return (
+    <label className="block">
+      <span className="block text-sm font-medium text-stone-700 mb-1">
+        {label}
+      </span>
+      <div className="flex items-center gap-2 rounded-xl border border-stone-300 px-3 py-2 focus-within:border-red-400">
+        {Icon ? <Icon size={16} className="text-stone-500" /> : null}
+        <input
+          type={type}
+          min={min}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full bg-transparent outline-none text-stone-900"
+        />
+      </div>
+    </label>
+  );
+}
+
+function ReviewItem({ label, value }) {
+  return (
+    <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+      <p className="text-xs uppercase tracking-wide text-stone-500">{label}</p>
+      <p className="mt-1 text-stone-900 font-medium break-words">{value}</p>
+    </div>
+  );
+}
+
+export default Reservation;
