@@ -1,0 +1,15 @@
+version: "3.8"
+services:
+  client:
+    build: ./client
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+
+  server:
+    build: ./server
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb+srv://gurunadharao5718:1234567890@delicial.3rhwhcv.mongodb.net/?retryWrites=true&w=majority&appName=DELICIAL
