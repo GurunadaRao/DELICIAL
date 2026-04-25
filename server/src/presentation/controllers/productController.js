@@ -1,14 +1,13 @@
 import { productService } from "../../application/services/index.js";
+import { fail, ok } from "../../shared/utils/response.js";
 
 export const getProducts = async (req, res) => {
   try {
     const products = await productService.getProducts(req.query);
-    res.status(200).json({ success: true, data: products });
+    return ok(res, products, 200);
   } catch (error) {
     console.error("❌ Error fetching products:", error);
-    res
-      .status(500)
-      .json({ success: false, message: "Failed to fetch products" });
+    return fail(res, "PRODUCT_FETCH_FAILED", "Failed to fetch products", 500);
   }
 };
 
@@ -17,19 +16,17 @@ export const getProductById = async (req, res) => {
     const data = await productService.getProductDetails(req.params.id);
 
     if (!data) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Product not found" });
+      return fail(res, "PRODUCT_NOT_FOUND", "Product not found", 404);
     }
 
-    res.status(200).json({
-      success: true,
-      data,
-    });
+    return ok(res, data, 200);
   } catch (error) {
     console.error("❌ Error fetching product:", error);
-    res
-      .status(500)
-      .json({ success: false, message: "Failed to fetch product" });
+    return fail(
+      res,
+      "PRODUCT_DETAILS_FETCH_FAILED",
+      "Failed to fetch product",
+      500,
+    );
   }
 };

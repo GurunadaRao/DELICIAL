@@ -8,4 +8,8 @@ export const productService = {
   async getFeaturedProducts(limit = 10) {
     return productRepository.getFeatured(limit);
   },
+
+  async getProductDetails(id) {
+    return productRepository.getById(id);
+  },
 };

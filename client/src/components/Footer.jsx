@@ -13,7 +13,7 @@ import { Link } from "react-router-dom";
 const Footer = () => {
   return (
     <footer className="mt-14 px-4 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl rounded-3xl overflow-hidden border border-black/10 bg-gradient-to-br from-stone-950 via-stone-900 to-red-950 text-white shadow-2xl">
+      <div className="mx-auto max-w-7xl rounded-3xl overflow-hidden border border-black/10 bg-stone-900 text-white shadow-2xl">
         <div className="grid lg:grid-cols-5 gap-8 p-6 sm:p-8 lg:p-10">
           <div className="lg:col-span-2">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-medium text-amber-200">

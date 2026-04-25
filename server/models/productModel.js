@@ -48,11 +48,13 @@ const productSchema = new mongoose.Schema(
     },
     reviews: [reviewSchema],
     isFeatured: { type: Boolean, default: false },
+    isAvailable: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
 
 productSchema.index({ category: 1 });
 productSchema.index({ isFeatured: 1 });
+productSchema.index({ isAvailable: 1, category: 1 });
 
 export default mongoose.model("Product", productSchema);

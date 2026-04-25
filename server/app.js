@@ -5,7 +5,14 @@ import mongoose from "mongoose";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { randomUUID } from "crypto";
-import { chatRoutes, productRoutes } from "./src/presentation/routes/index.js";
+import {
+  cartRoutes,
+  chatRoutes,
+  contactRoutes,
+  orderRoutes,
+  productRoutes,
+  reservationRoutes,
+} from "./src/presentation/routes/index.js";
 import { authRoutes } from "./src/modules/auth/index.js";
 
 dotenv.config();
@@ -21,7 +28,11 @@ const app = express();
 const corsOptions = {
   origin:
     process.env.NODE_ENV === "production"
-      ? ["https://delcial-f.vercel.app", process.env.CLIENT_URL].filter(Boolean)
+      ? [
+          "https://delcial-f.vercel.app",
+          process.env.CLIENT_URL,
+          "http://localhost:3000",
+        ].filter(Boolean)
       : ["http://localhost:5173", "http://localhost:3000"],
   credentials: true,
   optionsSuccessStatus: 200,
@@ -29,7 +40,11 @@ const corsOptions = {
 
 // Middlewares
 app.use(cors(corsOptions));
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+  }),
+);
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
@@ -86,10 +101,14 @@ app.use((req, res, next) => {
 });
 
 // Routes
-app.use("/api", writeLimiter);
-app.use("/api/products", productRoutes); // Product routes
-app.use("/api/chat", chatLimiter, chatRoutes);
+app.use("/api/v1", writeLimiter);
+app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/chat", chatLimiter, chatRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/cart", cartRoutes);
+app.use("/api/v1/orders", orderRoutes);
+app.use("/api/v1/reservations", reservationRoutes);
+app.use("/api/v1/contact", contactRoutes);
 
 app.get("/health", (req, res) => {
   res.status(200).json({
@@ -124,14 +143,24 @@ app.use((err, req, res, next) => {
 
   if (err.name === "ValidationError") {
     return res.status(400).json({
-      message: "Validation Error",
-      errors: Object.values(err.errors).map((e) => e.message),
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Validation Error",
+        details: Object.values(err.errors).map((e) => e.message),
+        requestId: req.requestId,
+      },
     });
   }
 
   if (err.name === "MongoError" && err.code === 11000) {
     return res.status(400).json({
-      message: "Duplicate field value entered",
+      success: false,
+      error: {
+        code: "DUPLICATE_FIELD",
+        message: "Duplicate field value entered",
+        requestId: req.requestId,
+      },
     });
   }
 

@@ -2,25 +2,37 @@ import { productRepository } from "../../infrastructure/repositories/index.js";
 
 export const productService = {
   async getProducts(filters = {}) {
-    const { category, search, featured, limit } = filters;
+    const { category, search, featured, limit, includeUnavailable } = filters;
     const query = {};
+    const normalizedCategory = String(category || "").trim();
+    const normalizedSearch = String(search || "").trim();
+    const shouldIncludeUnavailable =
+      String(includeUnavailable || "false").toLowerCase() === "true";
 
-    if (category) {
-      query.category = category;
+    if (normalizedCategory) {
+      query.category = normalizedCategory;
     }
 
-    if (search) {
-      query.name = { $regex: search, $options: "i" };
+    if (normalizedSearch) {
+      query.name = { $regex: normalizedSearch, $options: "i" };
     }
 
     if (featured === "true") {
       query.isFeatured = true;
     }
 
+    if (!shouldIncludeUnavailable) {
+      query.isAvailable = true;
+    }
+
     const parsedLimit = Number(limit);
+    const safeLimit = Number.isFinite(parsedLimit)
+      ? Math.min(Math.max(parsedLimit, 1), 100)
+      : undefined;
+
     return productRepository.find(query, {
       sort: { createdAt: -1 },
-      limit: Number.isFinite(parsedLimit) ? parsedLimit : undefined,
+      limit: safeLimit,
     });
   },
 

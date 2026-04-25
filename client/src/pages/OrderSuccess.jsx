@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { CheckCircle2, Clock3, Home, Utensils } from "lucide-react";
 import { motion } from "framer-motion";
 import { getJSON } from "../utils/storage";
+import StorysetIllustration from "../components/StorysetIllustration";
+import { storysetIllustrations } from "../data/storysetIllustrations";
 
 function OrderSuccess() {
   const location = useLocation();
@@ -23,13 +25,21 @@ function OrderSuccess() {
   eta.setMinutes(eta.getMinutes() + 40);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-100 via-white to-stone-100 py-10 px-4">
+    <div className="min-h-screen bg-stone-100 py-10 px-4">
       <div className="max-w-4xl mx-auto">
         <motion.section
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="rounded-3xl border border-black/10 bg-white p-8 shadow-sm text-center"
         >
+          <div className="mx-auto mb-4 max-w-[240px]">
+            <StorysetIllustration
+              src={storysetIllustrations.orderSuccess.src}
+              alt="Order success illustration"
+              sourcePage={storysetIllustrations.orderSuccess.sourcePage}
+              className="w-full h-auto object-contain"
+            />
+          </div>
           <CheckCircle2 className="mx-auto text-green-600" size={68} />
           <h1 className="mt-4 text-4xl font-black text-stone-900">
             Order Confirmed
@@ -98,6 +108,9 @@ function OrderSuccess() {
                 <p>{deliveryAddress.phone}</p>
                 <p>{deliveryAddress.email}</p>
                 <p>{deliveryAddress.street}</p>
+                {deliveryAddress.landmark ? (
+                  <p>Landmark: {deliveryAddress.landmark}</p>
+                ) : null}
                 <p>
                   {deliveryAddress.city} - {deliveryAddress.pincode}
                 </p>

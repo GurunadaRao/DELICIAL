@@ -37,6 +37,7 @@ const seedProducts = async () => {
       customization: item.customization,
       reviews: item.reviews,
       isFeatured: index < 6,
+      isAvailable: item.isAvailable ?? true,
     }));
 
     await Product.deleteMany({});

@@ -20,6 +20,7 @@ export const productRepository = {
     return Product.find({
       _id: { $ne: productId },
       category,
+      isAvailable: true,
     })
       .limit(limit)
       .sort({ rating: -1, createdAt: -1 });

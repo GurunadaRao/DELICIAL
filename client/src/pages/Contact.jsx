@@ -3,7 +3,15 @@ import { Mail, MapPin, PhoneCall, Send } from "lucide-react";
 import { toast } from "react-hot-toast";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
-import { isNonEmpty, isValidEmail } from "../utils/validators";
+import {
+  isNonEmpty,
+  isValidEmail,
+  isValidPhone10,
+  normalizePhoneInput,
+} from "../utils/validators";
+import { getJSON, setJSON } from "../utils/storage";
+import axios from "../utils/axios";
+import { getApiErrorMessage } from "../utils/apiError";
 
 function Contact() {
   const [form, setForm] = useState({
@@ -15,10 +23,15 @@ function Contact() {
   });
 
   const handleChange = (key, value) => {
+    if (key === "phone") {
+      setForm((prev) => ({ ...prev, phone: normalizePhoneInput(value) }));
+      return;
+    }
+
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (
@@ -35,6 +48,41 @@ function Contact() {
       toast.error("Please enter a valid email address");
       return;
     }
+
+    if (form.phone && !isValidPhone10(form.phone)) {
+      toast.error("Phone number must be exactly 10 digits");
+      return;
+    }
+
+    let backendSubmission = null;
+    try {
+      const response = await axios.post("/contact", form);
+      backendSubmission = response.data?.data || null;
+    } catch (error) {
+      const message = getApiErrorMessage(
+        error,
+        "Unable to save support request on server. Saved locally.",
+      );
+      toast.error(message);
+    }
+
+    const supportSubmission = {
+      _id: `SUP${Date.now().toString().slice(-8)}`,
+      createdAt: new Date().toISOString(),
+      status: "Open",
+      ...form,
+      ...(backendSubmission
+        ? {
+            _id: backendSubmission._id,
+            createdAt: backendSubmission.createdAt,
+            status: backendSubmission.status,
+          }
+        : {}),
+    };
+
+    const supportRequests = getJSON("supportRequests", []);
+    supportRequests.unshift(supportSubmission);
+    setJSON("supportRequests", supportRequests);
 
     toast.success("Message submitted. We will contact you soon.");
     setForm({
@@ -99,9 +147,12 @@ function Contact() {
                 />
                 <Field
                   label="Phone"
+                  type="tel"
                   value={form.phone}
                   onChange={(v) => handleChange("phone", v)}
                   placeholder="Optional"
+                  inputMode="numeric"
+                  maxLength={10}
                 />
                 <Field
                   label="Subject"
@@ -147,6 +198,8 @@ function Field({
   type = "text",
   placeholder,
   required = false,
+  inputMode,
+  maxLength,
 }) {
   return (
     <label className="block">
@@ -159,6 +212,8 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         required={required}
+        inputMode={inputMode}
+        maxLength={maxLength}
         className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-red-400"
       />
     </label>

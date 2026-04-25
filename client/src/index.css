@@ -8,15 +8,12 @@
   --app-primary: #dc2626;
 }
 
-body {
-  font-family: "Open Sans", sans-serif;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  font-family: "Montserrat", sans-serif;
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "Google Sans", "Montserrat", "Open Sans", sans-serif;
 }
 
 .video-container {
@@ -36,11 +33,7 @@ h4 {
 
 .app-page-bg {
   min-height: 100vh;
-  background-image: linear-gradient(
-    to bottom,
-    var(--app-bg-start),
-    var(--app-bg-end)
-  );
+  background-color: var(--app-bg-start);
 }
 
 .app-page-main {

@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-hot-toast";
-import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { signInWithPopup } from "firebase/auth";
 import { ArrowRight, Sparkles } from "lucide-react";
 import axios from "../utils/axios";
-import "../firebase";
+import { getApiErrorMessage } from "../utils/apiError";
+import { setAuth } from "../utils/auth";
+import { firebaseAuth, googleAuthProvider } from "../firebase";
+import { syncGoogleUserToFirestore } from "../utils/firebaseUserSync";
 
 const carouselImages = [
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC_HNtzab6ojgN54e2XDDJ31nBF6n84Iulpg&s",
@@ -20,6 +23,8 @@ function Login() {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -34,43 +39,59 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
+
     try {
       const response = await axios.post("/auth/login", formData);
-      const { token, name, email } = response.data;
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify({ name, email }));
+      const payload = response.data?.data;
+
+      if (!payload?.accessToken || !payload?.user) {
+        throw new Error("Invalid login response");
+      }
+
+      setAuth(payload.accessToken, payload.user, payload.refreshToken || null);
+
       toast.success("Login successful!");
       navigate("/");
     } catch (error) {
-      if (error.response) {
-        const message =
-          error.response.data?.message || error.response.data || "Login failed";
-        toast.error(`Login failed: ${message}`);
-      } else if (error.request) {
-        toast.error("Network error. Please check your connection.");
-      } else {
-        toast.error("Login failed. Please try again.");
-      }
+      const message = getApiErrorMessage(error, "Login failed");
+      toast.error(`Login failed: ${message}`);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleGoogleLogin = async () => {
-    const auth = getAuth();
-    const provider = new GoogleAuthProvider();
+    setIsGoogleLoading(true);
 
     try {
-      const result = await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(firebaseAuth, googleAuthProvider);
       const user = result.user;
-      localStorage.setItem("token", user.accessToken || "google-token");
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ name: user.displayName, email: user.email }),
-      );
+      const idToken = await user.getIdToken();
+
+      const response = await axios.post("/auth/google", { idToken });
+      const payload = response.data?.data;
+
+      if (!payload?.accessToken || !payload?.user) {
+        throw new Error("Invalid Google login response");
+      }
+
+      setAuth(payload.accessToken, payload.user, payload.refreshToken || null);
+
+      // Firestore sync is optional and should not block successful auth.
+      try {
+        await syncGoogleUserToFirestore(user);
+      } catch {
+        // Ignore Firestore sync errors during login flow.
+      }
+
       toast.success("Google login successful!");
       navigate("/");
     } catch (error) {
-      toast.error("Google login failed");
-      console.error(error);
+      const message = getApiErrorMessage(error, "Google login failed");
+      toast.error(message);
+    } finally {
+      setIsGoogleLoading(false);
     }
   };
 
@@ -82,12 +103,12 @@ function Login() {
 
   return (
     <div
-      className={`min-h-screen grid lg:grid-cols-2 bg-gradient-to-b from-stone-100 via-white to-stone-100 transition-all duration-300 ${
+      className={`min-h-screen grid lg:grid-cols-2 bg-stone-100 transition-all duration-300 ${
         transitioning ? "opacity-0 translate-y-2" : "opacity-100"
       }`}
     >
       <div className="hidden lg:flex relative overflow-hidden p-8">
-        <div className="w-full rounded-3xl border border-black/10 bg-gradient-to-br from-stone-900 via-stone-800 to-red-900 p-8 text-white flex flex-col justify-between">
+        <div className="w-full rounded-3xl border border-black/10 bg-stone-900 p-8 text-white flex flex-col justify-between">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-medium text-amber-200">
               <Sparkles size={14} />
@@ -164,9 +185,10 @@ function Login() {
 
             <button
               type="submit"
+              disabled={isSubmitting}
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 text-white py-3 font-semibold hover:bg-red-700 transition"
             >
-              Login
+              {isSubmitting ? "Logging in..." : "Login"}
               <ArrowRight size={16} />
             </button>
           </form>
@@ -180,9 +202,10 @@ function Login() {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="w-full rounded-xl border border-stone-300 bg-white py-3 font-medium text-stone-800 hover:bg-stone-50 transition"
+            disabled={isGoogleLoading}
+            className="w-full rounded-xl border border-stone-300 bg-white py-3 font-medium text-stone-800 hover:bg-stone-50 transition disabled:opacity-60"
           >
-            Continue with Google
+            {isGoogleLoading ? "Connecting Google..." : "Continue with Google"}
           </button>
 
           <p className="text-center text-sm text-stone-600 mt-6">

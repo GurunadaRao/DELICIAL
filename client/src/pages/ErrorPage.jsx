@@ -1,12 +1,22 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Compass } from "lucide-react";
+import StorysetIllustration from "../components/StorysetIllustration";
+import { storysetIllustrations } from "../data/storysetIllustrations";
 
 const ErrorPage = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-100 via-white to-stone-100 grid place-items-center px-4">
+    <div className="min-h-screen bg-stone-100 grid place-items-center px-4">
       <div className="max-w-xl w-full rounded-3xl border border-black/10 bg-white p-8 sm:p-10 shadow-sm text-center">
+        <div className="mx-auto mb-5 max-w-[220px]">
+          <StorysetIllustration
+            src={storysetIllustrations.error404.src}
+            alt="Page not found illustration"
+            sourcePage={storysetIllustrations.error404.sourcePage}
+            className="w-full h-auto object-contain"
+          />
+        </div>
         <div className="mx-auto h-14 w-14 rounded-2xl bg-red-50 text-red-600 grid place-items-center">
           <Compass size={28} />
         </div>

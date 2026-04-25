@@ -12,4 +12,5 @@ services:
     ports:
       - "5000:5000"
     environment:
+      - PORT=5000
       - MONGO_URI=mongodb+srv://gurunadharao5718:1234567890@delicial.3rhwhcv.mongodb.net/?retryWrites=true&w=majority&appName=DELICIAL

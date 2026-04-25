@@ -1,14 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  Clock3,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Truck,
-  UtensilsCrossed,
-} from "lucide-react";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
 import { productService } from "../application/services";
@@ -102,28 +94,48 @@ const testimonials = [
   },
 ];
 
-const highlights = [
+const extensions = [
   {
-    title: "Chef-Curated Menu",
-    description: "Seasonal plates crafted daily with premium ingredients.",
-    icon: UtensilsCrossed,
+    title: "Express Pickup",
+    description:
+      "Schedule your pickup window and collect your order without waiting in line.",
+    image:
+      "https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji/color/svg/1F4E6.svg",
+    cta: "Plan Pickup",
+    link: "/menu",
   },
   {
-    title: "Fast Delivery",
-    description: "Hot, secure packaging with live kitchen-to-door timing.",
-    icon: Truck,
+    title: "Table Reservation+",
+    description:
+      "Lock preferred seats, share guest notes, and receive priority-ready table alerts.",
+    image:
+      "https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji/color/svg/1F37D.svg",
+    cta: "Reserve Table",
+    link: "/reservation",
   },
   {
-    title: "Trusted Quality",
-    description: "Strict hygiene process and verified preparation standards.",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Always Fresh",
-    description: "Small-batch cooking for consistent taste and freshness.",
-    icon: Sparkles,
+    title: "Party Orders",
+    description:
+      "Build event-size meal packs with coordinated delivery for family and office gatherings.",
+    image:
+      "https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji/color/svg/1F389.svg",
+    cta: "Start Party Order",
+    link: "/payment",
   },
 ];
+
+const extensionShowcase = {
+  title: "Smart Dining",
+  subtitle: "Personalized support from order to table",
+  description:
+    "Plug in your own illustration on the left and use this content area to highlight your new feature launch, benefit details, and conversion action.",
+  illustration: "/Lunch time-amico.svg",
+  points: [
+    "Custom preference-based meal suggestions",
+    "Priority table updates and booking reminders",
+    "One-tap reorders for favorite dishes",
+  ],
+};
 
 function Home() {
   const [current, setCurrent] = useState(0);
@@ -180,7 +192,7 @@ function Home() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-amber-50 via-white to-stone-50 relative">
+    <div className="min-h-screen flex flex-col bg-stone-50 relative">
       <Navbar />
 
       <section className="pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-10">
@@ -192,7 +204,17 @@ function Home() {
             className="rounded-3xl border border-black/10 bg-white p-6 sm:p-8 lg:p-10 shadow-sm"
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 mb-5">
-              <Sparkles size={14} />
+              <motion.img
+                src="https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji/color/svg/2728.svg"
+                alt="Sparkles"
+                className="w-4 h-4"
+                animate={{ rotate: [0, 12, -8, 0], scale: [1, 1.08, 1] }}
+                transition={{
+                  duration: 1.6,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
               Refined Flavor, Modern Service
             </div>
 
@@ -315,73 +337,139 @@ function Home() {
         </div>
       </section>
 
-      <section className="px-4 sm:px-6 lg:px-10 pb-8 sm:pb-12">
-        <div className="mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {highlights.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
-              >
-                <div className="w-10 h-10 rounded-xl bg-stone-100 grid place-items-center text-stone-700 mb-3">
-                  <Icon size={18} />
-                </div>
-                <h3 className="text-stone-900 font-semibold">{item.title}</h3>
-                <p className="mt-1 text-sm text-stone-600">
-                  {item.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-10 bg-white border-y border-stone-200">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-900">
-              Signature Picks
-            </h2>
+      <section className="px-4 sm:px-6 lg:px-10 pb-10 sm:pb-14">
+        <div className="mx-auto max-w-7xl rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 lg:p-10 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-600">
+                Delicial Features
+              </p>
+              <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-900">
+                Add-ons that expand your ordering experience
+              </h2>
+            </div>
             <NavLink
               to="/menu"
-              className="text-sm sm:text-base font-medium text-red-600 hover:text-red-700"
+              className="inline-flex items-center justify-center rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-sm font-semibold text-stone-800 hover:bg-stone-100 transition"
             >
-              View All
+              Explore Full Menu
             </NavLink>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {specialDishes.slice(0, 6).map((dish, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            {extensions.map((item, idx) => (
               <motion.article
-                key={dish._id || idx}
+                key={item.title}
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.35, delay: idx * 0.05 }}
-                className="rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-sm"
+                transition={{ duration: 0.35, delay: idx * 0.08 }}
+                className="rounded-2xl border border-stone-200 bg-stone-50 p-5"
               >
-                <img
-                  src={dish.image}
-                  alt={dish.name}
-                  className="w-full h-44 sm:h-48 object-cover"
-                />
-                <div className="p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-lg font-semibold text-stone-900 truncate">
-                      {dish.name}
-                    </h3>
-                    <span className="inline-flex items-center gap-1 text-xs rounded-full bg-amber-100 text-amber-900 px-2 py-1 border border-amber-200">
-                      <Star size={12} fill="currentColor" />
-                      Featured
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-stone-600 line-clamp-2">
-                    {dish.description}
-                  </p>
-                </div>
+                <motion.div
+                  className="w-12 h-12 rounded-xl bg-white border border-stone-200 grid place-items-center"
+                  animate={{ y: [0, -4, 0] }}
+                  transition={{
+                    duration: 1.8,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: idx * 0.15,
+                  }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-7 h-7 object-contain"
+                    loading="lazy"
+                  />
+                </motion.div>
+                <h3 className="mt-4 text-lg font-semibold text-stone-900">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm text-stone-600 leading-relaxed">
+                  {item.description}
+                </p>
+                <NavLink
+                  to={item.link}
+                  className="mt-4 inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition"
+                >
+                  {item.cta}
+                </NavLink>
               </motion.article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 sm:px-6 lg:px-10 pb-12 sm:pb-14">
+        <div className="mx-auto max-w-7xl rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 lg:p-10 shadow-sm">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -16 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45 }}
+              className="rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-8"
+            >
+              <motion.img
+                src={extensionShowcase.illustration}
+                alt={extensionShowcase.title}
+                className="w-full max-w-[260px] mx-auto object-contain"
+                animate={{ y: [0, -6, 0] }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 16 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45, delay: 0.1 }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-600">
+                Feature Spotlight
+              </p>
+              <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-900">
+                {extensionShowcase.title}
+              </h2>
+              <p className="mt-2 text-base sm:text-lg text-stone-700 font-medium">
+                {extensionShowcase.subtitle}
+              </p>
+              <p className="mt-4 text-sm sm:text-base text-stone-600 leading-relaxed">
+                {extensionShowcase.description}
+              </p>
+
+              <ul className="mt-5 space-y-2">
+                {extensionShowcase.points.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-start gap-2 text-stone-700"
+                  >
+                    <span className="mt-1 h-2 w-2 rounded-full bg-red-600" />
+                    <span className="text-sm sm:text-base">{point}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                <NavLink
+                  to="/menu"
+                  className="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-white font-semibold hover:bg-red-700 transition"
+                >
+                  Explore Feature
+                </NavLink>
+                <NavLink
+                  to="/contact"
+                  className="inline-flex items-center justify-center rounded-xl border border-stone-300 bg-white px-5 py-3 text-stone-700 font-semibold hover:bg-stone-100 transition"
+                >
+                  Request Demo
+                </NavLink>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -420,7 +508,7 @@ function Home() {
       </section>
 
       <section className="px-4 sm:px-6 lg:px-10 pb-14 sm:pb-16">
-        <div className="mx-auto max-w-7xl rounded-3xl border border-stone-200 bg-gradient-to-r from-red-600 to-orange-500 p-6 sm:p-10 text-white shadow-lg">
+        <div className="mx-auto max-w-7xl rounded-3xl border border-stone-200 bg-red-600 p-6 sm:p-10 text-white shadow-lg">
           <div className="grid md:grid-cols-2 gap-6 items-center">
             <div>
               <h3 className="text-2xl sm:text-3xl font-bold">
@@ -438,7 +526,17 @@ function Home() {
                 Start Ordering
               </NavLink>
               <button className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 px-5 py-3 font-semibold hover:bg-white/10 transition">
-                <Clock3 size={16} />
+                <motion.img
+                  src="https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji/color/svg/23F0.svg"
+                  alt="Open hours"
+                  className="w-4 h-4"
+                  animate={{ rotate: [0, 10, -10, 0] }}
+                  transition={{
+                    duration: 1.6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
                 Open Daily 10 AM - 11 PM
               </button>
             </div>

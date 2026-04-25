@@ -1,21 +1,29 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyDmC2Fcj_8ePtP3Wqkj6RgJzTcy4RMK4QE",
-  authDomain: "delicial-c5a16.firebaseapp.com",
-  projectId: "delicial-c5a16",
-  storageBucket: "delicial-c5a16.firebasestorage.app",
-  messagingSenderId: "714873418800",
-  appId: "1:714873418800:web:066378d5cc4eda3ee3a9f5",
-  measurementId: "G-JTXYR6QZVS"
+  apiKey:
+    import.meta.env.VITE_FIREBASE_API_KEY ||
+    "AIzaSyDv9x7bXIaMJ1rdlBbaQrFqSmtWmhPEtrk",
+  authDomain:
+    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ||
+    "delicial-5a1f0.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "delicial-5a1f0",
+  storageBucket:
+    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ||
+    "delicial-5a1f0.firebasestorage.app",
+  messagingSenderId:
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "862931410572",
+  appId:
+    import.meta.env.VITE_FIREBASE_APP_ID ||
+    "1:862931410572:web:0624881a010cf86a92a5a9",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-ZN66B1M0YX",
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+export const firebaseApp = initializeApp(firebaseConfig);
+export const firebaseAuth = getAuth(firebaseApp);
+export const firebaseDb = getFirestore(firebaseApp);
+export const googleAuthProvider = new GoogleAuthProvider();
+
+export default firebaseApp;

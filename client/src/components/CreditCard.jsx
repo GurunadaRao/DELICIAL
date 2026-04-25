@@ -4,7 +4,7 @@ import chipImage from "https://png.pngtree.com/png-vector/20221107/ourmid/pngtre
 
 const CreditCard = () => {
   return (
-    <div className="w-[350px] h-[200px] rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-700 text-white shadow-xl p-6 flex flex-col justify-between font-mono tracking-wide relative overflow-hidden">
+    <div className="w-[350px] h-[200px] rounded-2xl bg-indigo-700 text-white shadow-xl p-6 flex flex-col justify-between font-mono tracking-wide relative overflow-hidden">
       {/* Card Chip */}
       <div className="flex items-center">
         <img src={chipImage} alt="Chip" className="w-12 h-12" />

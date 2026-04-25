@@ -1,29 +1,75 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ShoppingBag, Star } from "lucide-react";
 import { toast } from "react-hot-toast";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
-import { productsData } from "../data/products";
+import { productService } from "../application/services";
+import axios from "../utils/axios";
+import { getApiErrorMessage } from "../utils/apiError";
+import { useAuthStore } from "../store/authStore";
+
+const isMongoObjectId = (value) =>
+  typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
 
 const ProductPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = productsData.find((item) => String(item.id) === String(id));
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  useEffect(() => {
+    let active = true;
+
+    const load = async () => {
+      try {
+        setLoading(true);
+        const payload = await productService.getProductDetails(id);
+
+        if (!active) {
+          return;
+        }
+
+        setProduct(payload?.product || null);
+        setRelatedProducts(payload?.relatedProducts || []);
+      } catch {
+        if (!active) {
+          return;
+        }
+
+        setProduct(null);
+        setRelatedProducts([]);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    load();
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   const images = product?.images?.length ? product.images : [product?.image];
 
-  const relatedProducts = useMemo(() => {
-    if (!product) return [];
-    return productsData
-      .filter(
-        (item) => item.category === product.category && item.id !== product.id,
-      )
-      .slice(0, 4);
-  }, [product]);
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-stone-100">
+        <Navbar />
+        <div className="max-w-6xl mx-auto px-4 pt-28 pb-20 text-center text-stone-600">
+          Loading product details...
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
@@ -33,6 +79,9 @@ const ProductPage = () => {
           <h1 className="text-3xl font-bold text-stone-900">
             Product not found
           </h1>
+          <p className="mt-3 text-stone-600">
+            This item is unavailable right now. Explore other menu picks.
+          </p>
           <button
             onClick={() => navigate("/menu")}
             className="mt-6 rounded-xl bg-red-600 text-white px-6 py-3 font-semibold hover:bg-red-700"
@@ -44,38 +93,113 @@ const ProductPage = () => {
     );
   }
 
+  if (product.isAvailable === false) {
+    return (
+      <div className="min-h-screen bg-stone-100">
+        <Navbar />
+        <div className="max-w-6xl mx-auto px-4 pt-28 pb-20">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
+            <h1 className="text-2xl font-bold text-stone-900">
+              {product.name} is currently unavailable
+            </h1>
+            <p className="mt-2 text-stone-600">
+              Please try related items below or return to the menu.
+            </p>
+            <button
+              onClick={() => navigate("/menu")}
+              className="mt-4 rounded-xl bg-red-600 text-white px-5 py-2.5 font-semibold hover:bg-red-700"
+            >
+              Browse Menu
+            </button>
+          </div>
+
+          {relatedProducts.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-2xl font-bold text-stone-900">
+                You May Like
+              </h2>
+              <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {relatedProducts.map((item) => (
+                  <button
+                    key={item._id}
+                    onClick={() => navigate(`/product/${item._id}`)}
+                    className="text-left overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm hover:shadow-md"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-36 w-full object-cover"
+                    />
+                    <div className="p-4">
+                      <p className="font-semibold text-stone-900">
+                        {item.name}
+                      </p>
+                      <p className="text-sm text-stone-500 mt-1">
+                        ₹{item.price}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   const addToCart = () => {
-    const user = localStorage.getItem("user");
-    if (!user) {
+    if (!isAuthenticated) {
       toast.error("Please sign in to add items");
       navigate("/login");
       return;
     }
 
-    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
-    const existingIndex = cart.findIndex(
-      (item) => item.productId === product.id,
-    );
+    const persist = async () => {
+      if (isMongoObjectId(product._id)) {
+        try {
+          await axios.post("/cart/items", {
+            productId: product._id,
+            quantity,
+          });
+        } catch (error) {
+          const message = getApiErrorMessage(
+            error,
+            "Unable to sync cart to server. Saved locally.",
+          );
+          toast.error(message);
+        }
+      }
 
-    if (existingIndex >= 0) {
-      cart[existingIndex].quantity += quantity;
-    } else {
-      cart.push({
-        id: `cart_${Date.now()}`,
-        productId: product.id,
-        name: product.name,
-        image: product.image,
-        price: product.price,
-        quantity,
-      });
-    }
+      const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+      const existingIndex = cart.findIndex(
+        (item) => item.productId === product._id,
+      );
 
-    localStorage.setItem("cart", JSON.stringify(cart));
-    toast.success(`${product.name} added to cart`);
+      if (existingIndex >= 0) {
+        cart[existingIndex].quantity += quantity;
+      } else {
+        cart.push({
+          id: `cart_${Date.now()}`,
+          productId: product._id,
+          name: product.name,
+          image: product.image,
+          price: product.price,
+          quantity,
+        });
+      }
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+      toast.success(`${product.name} added to cart`);
+    };
+
+    persist();
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-100 via-white to-stone-100">
+    <div className="min-h-screen bg-stone-100">
       <Navbar />
 
       <main className="max-w-6xl mx-auto px-4 pt-24 pb-16">
@@ -189,8 +313,8 @@ const ProductPage = () => {
             <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {relatedProducts.map((item) => (
                 <button
-                  key={item.id}
-                  onClick={() => navigate(`/product/${item.id}`)}
+                  key={item._id}
+                  onClick={() => navigate(`/product/${item._id}`)}
                   className="text-left overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm hover:shadow-md"
                 >
                   <img

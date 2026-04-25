@@ -38,7 +38,7 @@ const LoadingPage = ({ onLoadingComplete }) => {
   }, [onLoadingComplete]);
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-br from-red-50 via-white to-orange-100 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-stone-100 flex items-center justify-center z-50">
       <div className="text-center">
         {/* Logo Animation */}
         <motion.div

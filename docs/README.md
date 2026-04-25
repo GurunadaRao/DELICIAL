@@ -14,6 +14,9 @@ This folder contains product-level planning and system design documents for taki
 8. [08 DevOps, Observability, and Security](08-devops-observability-security.md)
 9. [09 Governance and Risk Management](09-governance-and-risks.md)
 10. [10 Chatbot Graph-RAG Architecture](10-chatbot-graph-rag-architecture.md)
+11. [11 User Flows](11-user-flows.md)
+12. [Backend and API Production Guide](12-backend-api-production-guide.md)
+13. [Apps Script Email Integration](integrations/apps-script/README.md)
 
 ## How To Use
 

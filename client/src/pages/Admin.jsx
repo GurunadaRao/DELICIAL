@@ -32,7 +32,7 @@ function AdminDashboard() {
   }, [orders]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-stone-100 via-white to-stone-100 px-4 py-8">
+    <div className="min-h-screen bg-stone-100 px-4 py-8">
       <div className="max-w-6xl mx-auto">
         <div className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm">
           <p className="text-xs uppercase tracking-[0.2em] text-red-600 font-semibold">

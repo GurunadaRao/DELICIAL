@@ -55,4 +55,53 @@ export const productRepository = {
 
     return localProducts.filter((item) => item.isFeatured).slice(0, limit);
   },
+
+  async getById(id) {
+    const localProduct = localProducts.find(
+      (item) => String(item._id) === String(id),
+    );
+    const localRelated = localProducts
+      .filter(
+        (item) =>
+          item.category === localProduct?.category &&
+          item._id !== localProduct?._id,
+      )
+      .slice(0, 4);
+
+    if (useLocalFirst) {
+      if (!localProduct) {
+        return null;
+      }
+
+      return {
+        product: localProduct,
+        relatedProducts: localRelated,
+      };
+    }
+
+    try {
+      const response = await apiClient.get(`/products/${id}`);
+      const payload = response.data?.data;
+
+      if (!payload?.product) {
+        return null;
+      }
+
+      return {
+        product: toProductEntity(payload.product, 0),
+        relatedProducts: (payload.relatedProducts || []).map((item, index) =>
+          toProductEntity(item, index),
+        ),
+      };
+    } catch {
+      if (!localProduct) {
+        return null;
+      }
+
+      return {
+        product: localProduct,
+        relatedProducts: localRelated,
+      };
+    }
+  },
 };
