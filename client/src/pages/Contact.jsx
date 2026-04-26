@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { Mail, MapPin, PhoneCall, Send } from "lucide-react";
+import { Mail, MapPin, Phone, Send, PhoneCall, MessageSquare, Clock } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { motion } from "framer-motion";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
+import Button from "../components/ui/Button";
+import TextField from "../components/ui/TextField";
+import TextArea from "../components/ui/TextArea";
+import Card from "../components/ui/Card";
 import {
   isNonEmpty,
   isValidEmail,
@@ -21,13 +26,13 @@ function Contact() {
     subject: "",
     message: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (key, value) => {
     if (key === "phone") {
       setForm((prev) => ({ ...prev, phone: normalizePhoneInput(value) }));
       return;
     }
-
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -54,6 +59,7 @@ function Contact() {
       return;
     }
 
+    setIsSubmitting(true);
     let backendSubmission = null;
     try {
       const response = await axios.post("/contact", form);
@@ -92,143 +98,163 @@ function Contact() {
       subject: "",
       message: "",
     });
+    setIsSubmitting(false);
   };
 
   return (
-    <div className="app-page-bg">
+    <div className="min-h-screen bg-surface-container">
       <Navbar />
-      <main className="app-page-main">
-        <section className="app-surface-card p-6 sm:p-8">
-          <p className="app-kicker">Get In Touch</p>
-          <h1 className="app-title">Contact Us</h1>
-          <p className="app-subtitle">
-            We are here to help with bookings, menu questions, and support.
-          </p>
+      <main className="max-w-7xl mx-auto px-4 pt-32 pb-12">
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Header & Info Section */}
+          <div className="lg:col-span-5 space-y-8">
+            <header>
+              <motion.span 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-primary font-bold tracking-widest text-sm uppercase"
+              >
+                Get In Touch
+              </motion.span>
+              <motion.h1 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+                className="text-5xl font-black text-on-surface mt-2 leading-tight"
+              >
+                Let's start a <span className="text-primary">conversation</span>
+              </motion.h1>
+              <motion.p 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="text-on-surface-variant mt-4 text-lg max-w-md"
+              >
+                Whether you have a question about our menu, need help with a booking, or just want to say hi, we're here for you.
+              </motion.p>
+            </header>
 
-          <div className="mt-6 grid lg:grid-cols-2 gap-6">
-            <div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-4">
-                <Card icon={PhoneCall} title="Call" value="+1 (234) 567-890" />
-                <Card icon={Mail} title="Email" value="support@delicial.com" />
-                <Card
-                  icon={MapPin}
-                  title="Visit"
-                  value="Downtown Food Street, City Center"
-                />
-              </div>
+            <div className="grid gap-4">
+              <ContactInfoCard 
+                icon={PhoneCall} 
+                title="Call Us" 
+                value="+1 (234) 567-890" 
+                subtitle="Available 10 AM - 11 PM"
+              />
+              <ContactInfoCard 
+                icon={Mail} 
+                title="Email Us" 
+                value="support@delicial.com" 
+                subtitle="We usually reply within 2 hours"
+              />
+              <ContactInfoCard 
+                icon={MapPin} 
+                title="Visit Us" 
+                value="Downtown Food Street, City Center" 
+                subtitle="Open every day for lunch & dinner"
+              />
             </div>
+          </div>
 
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-2xl border border-black/10 bg-stone-50 p-4 sm:p-5"
-            >
-              <h2 className="text-xl font-bold text-stone-900">
-                Send Us A Message
-              </h2>
-              <p className="text-sm text-stone-600 mt-1">
-                Fill this form and our team will get back to you.
-              </p>
-
-              <div className="mt-4 grid sm:grid-cols-2 gap-3">
-                <Field
-                  label="Name"
-                  value={form.name}
-                  onChange={(v) => handleChange("name", v)}
-                  placeholder="Your name"
-                  required
-                />
-                <Field
-                  label="Email"
-                  type="email"
-                  value={form.email}
-                  onChange={(v) => handleChange("email", v)}
-                  placeholder="you@example.com"
-                  required
-                />
-                <Field
-                  label="Phone"
-                  type="tel"
-                  value={form.phone}
-                  onChange={(v) => handleChange("phone", v)}
-                  placeholder="Optional"
-                  inputMode="numeric"
-                  maxLength={10}
-                />
-                <Field
-                  label="Subject"
-                  value={form.subject}
-                  onChange={(v) => handleChange("subject", v)}
-                  placeholder="How can we help?"
-                  required
-                />
-                <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-stone-700 mb-1">
-                    Message <span className="text-red-600">*</span>
-                  </label>
-                  <textarea
-                    value={form.message}
-                    onChange={(e) => handleChange("message", e.target.value)}
-                    rows={5}
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-red-400"
-                    placeholder="Write your message"
-                    required
+          {/* Form Section */}
+          <div className="lg:col-span-7">
+            <Card variant="elevated" className="p-8 md:p-10 !rounded-[32px]">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <TextField 
+                    label="Full Name" 
+                    icon={MessageSquare}
+                    value={form.name} 
+                    onChange={e => handleChange('name', e.target.value)} 
+                    required 
+                  />
+                  <TextField 
+                    label="Email Address" 
+                    type="email"
+                    icon={Mail}
+                    value={form.email} 
+                    onChange={e => handleChange('email', e.target.value)} 
+                    required 
                   />
                 </div>
-              </div>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <TextField 
+                    label="Phone Number" 
+                    type="tel"
+                    icon={Phone}
+                    value={form.phone} 
+                    onChange={e => handleChange('phone', e.target.value)} 
+                    maxLength={10}
+                  />
+                  <TextField 
+                    label="Subject" 
+                    icon={Send}
+                    value={form.subject} 
+                    onChange={e => handleChange('subject', e.target.value)} 
+                    required 
+                  />
+                </div>
 
-              <button
-                type="submit"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-white font-semibold hover:bg-red-700"
-              >
-                <Send size={15} /> Submit
-              </button>
-            </form>
+                <TextArea 
+                  label="Your Message" 
+                  value={form.message} 
+                  onChange={e => handleChange('message', e.target.value)} 
+                  required 
+                />
+
+                <div className="pt-4">
+                  <Button 
+                    type="submit" 
+                    size="lg" 
+                    className="w-full md:w-auto px-12"
+                    disabled={isSubmitting}
+                    iconPrefix={Send}
+                  >
+                    {isSubmitting ? "Sending..." : "Send Message"}
+                  </Button>
+                </div>
+              </form>
+            </Card>
+
+            <div className="mt-8 flex items-center gap-6 justify-center lg:justify-start px-4 text-on-surface-variant">
+              <div className="flex items-center gap-2">
+                <Clock size={16} />
+                <span className="text-sm">Average response: 2h</span>
+              </div>
+              <div className="w-1 h-1 bg-outline-variant rounded-full"></div>
+              <div className="flex items-center gap-2">
+                <MessageSquare size={16} />
+                <span className="text-sm">24/7 AI Chat available</span>
+              </div>
+            </div>
           </div>
-        </section>
+
+        </div>
       </main>
       <Footer />
     </div>
   );
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-  type = "text",
-  placeholder,
-  required = false,
-  inputMode,
-  maxLength,
-}) {
+function ContactInfoCard({ icon: Icon, title, value, subtitle }) {
   return (
-    <label className="block">
-      <span className="block text-sm font-medium text-stone-700 mb-1">
-        {label} {required ? <span className="text-red-600">*</span> : null}
-      </span>
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        required={required}
-        inputMode={inputMode}
-        maxLength={maxLength}
-        className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-red-400"
-      />
-    </label>
-  );
-}
-
-function Card({ icon: Icon, title, value }) {
-  return (
-    <article className="rounded-2xl border border-black/10 bg-stone-50 p-4">
-      <div className="inline-flex rounded-lg bg-red-50 p-2 text-red-600">
-        <Icon size={18} />
-      </div>
-      <h3 className="mt-3 font-semibold text-stone-900">{title}</h3>
-      <p className="mt-1 text-sm text-stone-600">{value}</p>
-    </article>
+    <motion.div 
+      whileHover={{ scale: 1.02 }}
+      className="group"
+    >
+      <Card variant="filled" className="flex items-center gap-6 p-6 !rounded-[24px] border border-transparent hover:border-primary/20 transition-all">
+        <div className="w-14 h-14 rounded-[18px] bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+          <Icon size={24} />
+        </div>
+        <div>
+          <h3 className="text-on-surface-variant text-sm font-medium">{title}</h3>
+          <p className="text-on-surface text-lg font-bold">{value}</p>
+          <p className="text-on-surface-variant text-xs mt-0.5">{subtitle}</p>
+        </div>
+      </Card>
+    </motion.div>
   );
 }
 

@@ -1,12 +1,17 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FaEye } from "react-icons/fa";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, Eye, Heart, Leaf, Flame, Snowflake, Candy } from "lucide-react";
 import { toast } from "react-hot-toast";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
 import { useAuthStore } from "../store/authStore";
+
+// UI Components
+import Card from "./ui/Card";
+import Button from "./ui/Button";
+import IconButton from "./ui/IconButton";
+import Chip from "./ui/Chip";
 
 const isMongoObjectId = (value) =>
   typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
@@ -79,132 +84,89 @@ const MenuCard = ({
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -7 }}
-      className="group relative cursor-pointer overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all duration-300 hover:border-red-200 hover:shadow-[0_18px_40px_rgba(0,0,0,0.14)] flex flex-col min-h-[410px] sm:h-[450px]"
+    <Card 
+      variant="elevated" 
+      className="group h-full flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2"
       onClick={() => navigate(`/product/${id || "1"}`)}
     >
-      <div className="relative shrink-0">
+      {/* Image Header */}
+      <div className="relative aspect-video overflow-hidden">
         <img
           src={img || image}
           alt={name}
           loading="lazy"
-          decoding="async"
-          className="h-48 sm:h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
-
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-
-        <div className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-black text-stone-900 shadow-sm">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
+        
+        {/* Price Badge */}
+        <div className="absolute left-3 top-3 rounded-sm bg-surface/90 px-3 py-1.5 text-sm font-black text-on-surface shadow-1 backdrop-blur-md">
           ₹{price}
         </div>
 
-        <div className="absolute left-3 bottom-3 rounded-full border border-white/30 bg-black/35 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-sm">
-          Signature Plate
-        </div>
-
-        <div className="absolute top-3 right-3 flex gap-2">
+        {/* Tags Overlay */}
+        <div className="absolute top-3 right-3 flex flex-col gap-2">
           {isVeg && (
-            <span className="rounded-full border border-white/30 bg-white/15 px-2 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-              🥬 Veg
-            </span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-emerald-600 shadow-1 backdrop-blur-md" title="Vegetarian">
+              <Leaf size={16} fill="currentColor" />
+            </div>
           )}
           {isSpicy && (
-            <span className="rounded-full border border-white/30 bg-white/15 px-2 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-              🌶️ Spicy
-            </span>
-          )}
-          {isChill && (
-            <span className="rounded-full border border-white/30 bg-white/15 px-2 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-              ❄️ Chill
-            </span>
-          )}
-          {isSweet && (
-            <span className="rounded-full border border-white/30 bg-white/15 px-2 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-              🍭 Sweet
-            </span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-red-600 shadow-1 backdrop-blur-md" title="Spicy">
+              <Flame size={16} fill="currentColor" />
+            </div>
           )}
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col overflow-hidden p-5 sm:p-6">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-red-600 font-semibold">
-          Chef Curated
-        </p>
-
-        <div className="mt-2 flex items-start gap-3 mb-2 min-h-[50px] sm:min-h-[56px]">
-          <h3
-            className="overflow-hidden text-xl sm:text-2xl font-black text-stone-900 leading-7"
-            style={{
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-            }}
-          >
-            {name}
-          </h3>
+      {/* Content Body */}
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-primary font-bold">
+            Chef's Choice
+          </p>
+          <div className="flex gap-1">
+            {isChill && <Snowflake size={14} className="text-cyan-500" />}
+            {isSweet && <Candy size={14} className="text-pink-500" />}
+          </div>
         </div>
 
-        <p
-          className="mb-5 overflow-hidden text-stone-600"
-          style={{
-            display: "-webkit-box",
-            WebkitLineClamp: 3,
-            WebkitBoxOrient: "vertical",
-            minHeight: "72px",
-          }}
-        >
+        <h3 className="text-xl font-bold text-on-surface line-clamp-1 mb-2">
+          {name}
+        </h3>
+
+        <p className="text-sm text-on-surface-variant line-clamp-3 flex-1 mb-4">
           {desc || description}
         </p>
 
-        <div className="mb-4 flex items-center gap-2 text-[11px] text-stone-500">
-          <span className="rounded-full bg-stone-100 px-2.5 py-1 font-semibold text-stone-700">
-            Freshly Prepared
-          </span>
-          <span className="rounded-full bg-stone-100 px-2.5 py-1 font-semibold text-stone-700">
-            20-25 min
-          </span>
-        </div>
-
-        <div className="mt-auto flex items-center gap-2.5">
-          <button
+        {/* Action Row */}
+        <div className="mt-auto flex items-center gap-2">
+          <Button 
             onClick={handleAddToCart}
-            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-white text-sm font-semibold hover:bg-red-700 transition"
+            variant="filled"
+            iconPrefix={ShoppingBag}
+            className="flex-1 h-12" // Slightly shorter than main form buttons but still accessible
           >
-            <ShoppingBag size={15} /> Add to Cart
-          </button>
-          <button
+            Add
+          </Button>
+          <IconButton 
+            icon={Eye} 
+            variant="tonal" 
             onClick={(e) => {
               e.stopPropagation();
               navigate(`/product/${id || "1"}`);
             }}
-            className="rounded-xl border border-stone-300 bg-white p-2 text-stone-700 hover:border-red-300 hover:text-red-700 transition"
-            title="View details"
-          >
-            <FaEye className="h-6 w-6" />
-          </button>
-          <button
+            title="View Details"
+          />
+          <IconButton 
+            icon={Heart} 
+            variant="outlined" 
             onClick={(e) => e.stopPropagation()}
-            className="rounded-xl border border-stone-300 bg-white p-2 text-stone-700 hover:border-red-300 hover:text-red-700 transition"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-              />
-            </svg>
-          </button>
+            title="Wishlist"
+          />
         </div>
       </div>
-    </motion.div>
+    </Card>
   );
 };
 

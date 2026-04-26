@@ -1,25 +1,38 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { signInWithPopup } from "firebase/auth";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Sparkles, Mail, Lock, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
 import { setAuth } from "../utils/auth";
 import { firebaseAuth, googleAuthProvider } from "../firebase";
 import { syncGoogleUserToFirestore } from "../utils/firebaseUserSync";
+import Button from "../components/ui/Button";
+import TextField from "../components/ui/TextField";
+import Card from "../components/ui/Card";
 
 const carouselImages = [
-  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC_HNtzab6ojgN54e2XDDJ31nBF6n84Iulpg&s",
-  "https://popmenucloud.com/cdn-cgi/image/width%3D1200%2Cheight%3D1200%2Cfit%3Dscale-down%2Cformat%3Dauto%2Cquality%3D60/pwxhmyfv/ff08ff76-82fc-4acd-b225-d03fb6b82b1f.jpg",
-  "https://www.budgetbytes.com/wp-content/uploads/2024/06/Grilled-Salmon-Overhead.jpg",
-  "https://cdn.loveandlemons.com/wp-content/uploads/2020/06/IMG_25456.jpg",
+  {
+    url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC_HNtzab6ojgN54e2XDDJ31nBF6n84Iulpg&s",
+    title: "Signature Classics",
+    desc: "Experience the timeless flavors of Delicial."
+  },
+  {
+    url: "https://popmenucloud.com/cdn-cgi/image/width%3D1200%2Cheight%3D1200%2Cfit%3Dscale-down%2Cformat%3Dauto%2Cquality%3D60/pwxhmyfv/ff08ff76-82fc-4acd-b225-d03fb6b82b1f.jpg",
+    title: "Modern Plating",
+    desc: "Where art meets culinary precision."
+  },
+  {
+    url: "https://www.budgetbytes.com/wp-content/uploads/2024/06/Grilled-Salmon-Overhead.jpg",
+    title: "Fresh Sourcing",
+    desc: "Farm to table, every single day."
+  }
 ];
 
 function Login() {
   const navigate = useNavigate();
-  const [transitioning, setTransitioning] = useState(false);
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
@@ -29,7 +42,7 @@ function Login() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % carouselImages.length);
-    }, 3000);
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -50,12 +63,11 @@ function Login() {
       }
 
       setAuth(payload.accessToken, payload.user, payload.refreshToken || null);
-
       toast.success("Login successful!");
       navigate("/");
     } catch (error) {
       const message = getApiErrorMessage(error, "Login failed");
-      toast.error(`Login failed: ${message}`);
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -63,7 +75,6 @@ function Login() {
 
   const handleGoogleLogin = async () => {
     setIsGoogleLoading(true);
-
     try {
       const result = await signInWithPopup(firebaseAuth, googleAuthProvider);
       const user = result.user;
@@ -77,15 +88,11 @@ function Login() {
       }
 
       setAuth(payload.accessToken, payload.user, payload.refreshToken || null);
-
-      // Firestore sync is optional and should not block successful auth.
       try {
         await syncGoogleUserToFirestore(user);
-      } catch {
-        // Ignore Firestore sync errors during login flow.
-      }
+      } catch {}
 
-      toast.success("Google login successful!");
+      toast.success("Welcome to Delicial!");
       navigate("/");
     } catch (error) {
       const message = getApiErrorMessage(error, "Google login failed");
@@ -95,129 +102,148 @@ function Login() {
     }
   };
 
-  const handleSignupClick = (e) => {
-    e.preventDefault();
-    setTransitioning(true);
-    setTimeout(() => navigate("/signup"), 350);
-  };
-
   return (
-    <div
-      className={`min-h-screen grid lg:grid-cols-2 bg-stone-100 transition-all duration-300 ${
-        transitioning ? "opacity-0 translate-y-2" : "opacity-100"
-      }`}
-    >
-      <div className="hidden lg:flex relative overflow-hidden p-8">
-        <div className="w-full rounded-3xl border border-black/10 bg-stone-900 p-8 text-white flex flex-col justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-medium text-amber-200">
-              <Sparkles size={14} />
+    <div className="min-h-screen bg-surface-container flex items-center justify-center p-4 sm:p-6 md:p-8">
+      <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-8 items-stretch">
+        
+        {/* Left Side: Visual Experience */}
+        <div className="hidden lg:flex flex-col justify-between p-8 bg-on-surface text-surface rounded-[48px] relative overflow-hidden shadow-2xl">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -mr-48 -mt-48" />
+          
+          <div className="relative z-10 space-y-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-surface/10 rounded-full border border-surface/10 text-primary font-bold text-xs tracking-widest uppercase">
+              <Sparkles size={16} />
               Welcome Back
             </div>
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight">
-              Fine dining,
-              <br />
-              now one tap away.
+            <h1 className="text-5xl font-black tracking-tighter leading-[1.1]">
+              Elevate Your <br />
+              <span className="text-primary">Dining Experience</span>
             </h1>
-            <p className="mt-3 text-stone-200 max-w-md">
-              Sign in to continue your culinary journey with Delicial.
+            <p className="text-surface-variant/70 text-lg max-w-sm">
+              One tap away from the most exquisite flavors in the city.
             </p>
           </div>
 
-          <div className="rounded-2xl overflow-hidden border border-white/20 bg-white/5">
-            <img
-              src={carouselImages[currentImage]}
-              alt="Featured dish"
-              className="w-full h-72 object-cover"
-            />
+          <div className="relative z-10 mt-12 flex-1 flex flex-col justify-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentImage}
+                initial={{ opacity: 0, scale: 0.95, x: 20 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 1.05, x: -20 }}
+                className="space-y-6"
+              >
+                <div className="aspect-[4/3] rounded-[32px] overflow-hidden border-4 border-surface/10 shadow-2xl">
+                  <img
+                    src={carouselImages[currentImage].url}
+                    alt={carouselImages[currentImage].title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold">{carouselImages[currentImage].title}</h3>
+                  <p className="text-surface-variant/60">{carouselImages[currentImage].desc}</p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="relative z-10 pt-8 flex gap-2">
+            {carouselImages.map((_, idx) => (
+              <div 
+                key={idx} 
+                className={`h-1.5 rounded-full transition-all duration-500 ${currentImage === idx ? "w-8 bg-primary" : "w-2 bg-surface/20"}`} 
+              />
+            ))}
           </div>
         </div>
-      </div>
 
-      <div className="p-4 sm:p-8 lg:p-12 flex items-center justify-center">
-        <div className="w-full max-w-md rounded-3xl border border-black/10 bg-white shadow-xl p-6 sm:p-8">
-          <div className="mb-6">
-            <h2 className="text-3xl font-bold text-stone-900">Login</h2>
-            <p className="text-stone-500 mt-1 text-sm">
-              Enter your details to access your account.
-            </p>
-          </div>
+        {/* Right Side: Form */}
+        <div className="flex flex-col justify-center">
+          <Card variant="elevated" className="p-8 md:p-12 !rounded-[48px] shadow-2xl bg-surface border border-outline-variant">
+            <header className="mb-10">
+              <h2 className="text-4xl font-black text-on-surface tracking-tight">Login</h2>
+              <p className="text-on-surface-variant mt-2">Access your personalized Delicial dashboard.</p>
+            </header>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
-                Email
-              </label>
-              <input
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <TextField
+                label="Email Address"
                 name="email"
                 type="email"
-                required
+                icon={Mail}
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-stone-900 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400"
+                required
               />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
-                Password
-              </label>
+              
               <div className="relative">
-                <input
+                <TextField
+                  label="Password"
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  required
+                  icon={Lock}
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder="Enter your password"
-                  className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 pr-11 text-stone-900 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400"
+                  required
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-6 top-[28px] text-on-surface-variant hover:text-primary transition-colors"
                 >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
+              </div>
+
+              <div className="flex justify-end pt-1">
+                <button type="button" className="text-sm font-bold text-primary hover:underline">
+                  Forgot Password?
+                </button>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full h-14 !rounded-2xl text-lg"
+                iconSuffix={ArrowRight}
+              >
+                {isSubmitting ? "Authenticating..." : "Sign In"}
+              </Button>
+            </form>
+
+            <div className="relative my-10">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-outline-variant"></div>
+              </div>
+              <div className="relative flex justify-center text-xs uppercase tracking-widest font-bold">
+                <span className="bg-surface px-4 text-on-surface-variant">Secure Identity Provider</span>
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 text-white py-3 font-semibold hover:bg-red-700 transition"
+            <Button
+              type="button"
+              variant="outlined"
+              onClick={handleGoogleLogin}
+              disabled={isGoogleLoading}
+              className="w-full h-14 !rounded-2xl border-2 hover:bg-surface-container transition-all"
             >
-              {isSubmitting ? "Logging in..." : "Login"}
-              <ArrowRight size={16} />
-            </button>
-          </form>
+              <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5 mr-3" alt="Google" />
+              {isGoogleLoading ? "Connecting..." : "Continue with Google"}
+            </Button>
 
-          <div className="my-4 flex items-center gap-3 text-xs text-stone-400">
-            <div className="h-px bg-stone-200 flex-1" />
-            OR CONTINUE WITH
-            <div className="h-px bg-stone-200 flex-1" />
-          </div>
-
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={isGoogleLoading}
-            className="w-full rounded-xl border border-stone-300 bg-white py-3 font-medium text-stone-800 hover:bg-stone-50 transition disabled:opacity-60"
-          >
-            {isGoogleLoading ? "Connecting Google..." : "Continue with Google"}
-          </button>
-
-          <p className="text-center text-sm text-stone-600 mt-6">
-            Don&apos;t have an account?{" "}
-            <RouterLink
-              to="/signup"
-              onClick={handleSignupClick}
-              className="font-semibold text-red-600 hover:text-red-700"
-            >
-              Sign up
-            </RouterLink>
-          </p>
+            <footer className="mt-10 text-center">
+              <p className="text-on-surface-variant font-medium">
+                New to the platform?{" "}
+                <RouterLink
+                  to="/signup"
+                  className="text-primary font-black hover:underline inline-flex items-center gap-1"
+                >
+                  Create Account <ChevronRight size={16} />
+                </RouterLink>
+              </p>
+            </footer>
+          </Card>
         </div>
       </div>
     </div>

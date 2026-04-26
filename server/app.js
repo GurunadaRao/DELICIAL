@@ -12,6 +12,7 @@ import {
   orderRoutes,
   productRoutes,
   reservationRoutes,
+  paymentRoutes,
 } from "./src/presentation/routes/index.js";
 import { authRoutes } from "./src/modules/auth/index.js";
 
@@ -33,7 +34,7 @@ const corsOptions = {
           process.env.CLIENT_URL,
           "http://localhost:3000",
         ].filter(Boolean)
-      : ["http://localhost:5173", "http://localhost:3000"],
+      : ["http://localhost:5173", "http://localhost:5174", "http://localhost:3000"],
   credentials: true,
   optionsSuccessStatus: 200,
 };
@@ -109,6 +110,7 @@ app.use("/api/v1/cart", cartRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/reservations", reservationRoutes);
 app.use("/api/v1/contact", contactRoutes);
+app.use("/api/v1/payments", paymentRoutes);
 
 app.get("/health", (req, res) => {
   res.status(200).json({

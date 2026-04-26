@@ -1,11 +1,48 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #dc2626;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #ffdad6;
+  --color-on-primary-container: #410002;
+  
+  --color-secondary: #775652;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ffdad6;
+  --color-on-secondary-container: #2c1512;
+  
+  --color-surface: #fffbff;
+  --color-on-surface: #201a19;
+  --color-surface-container: #f7f2f1;
+  --color-surface-variant: #f5ddda;
+  --color-on-surface-variant: #534341;
+  
+  --color-outline: #857370;
+  --color-outline-variant: #d8c2be;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+
+  --shadow-1: 0px 1px 3px 1px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0px 2px 6px 2px rgba(0, 0, 0, 0.15), 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
+
+  --font-family-sans: "Google Sans", "Inter", sans-serif;
+}
+
 :root {
   --app-bg-start: #f5f5f4;
   --app-bg-end: #ffffff;
   --app-surface: #ffffff;
   --app-border: rgba(0, 0, 0, 0.1);
   --app-primary: #dc2626;
+
+  /* M3 State Layers */
+  --md-hover-state-layer: rgba(0, 0, 0, 0.08);
+  --md-focus-state-layer: rgba(0, 0, 0, 0.1);
+  --md-pressed-state-layer: rgba(0, 0, 0, 0.1);
 }
 
 body,

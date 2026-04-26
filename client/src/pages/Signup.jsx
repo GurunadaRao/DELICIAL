@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles, Mail, Lock, User, ShieldCheck, ChevronLeft } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { signInWithPopup } from "firebase/auth";
 import axios from "../utils/axios";
@@ -8,17 +9,30 @@ import { getApiErrorMessage } from "../utils/apiError";
 import { setAuth } from "../utils/auth";
 import { firebaseAuth, googleAuthProvider } from "../firebase";
 import { syncGoogleUserToFirestore } from "../utils/firebaseUserSync";
+import Button from "../components/ui/Button";
+import TextField from "../components/ui/TextField";
+import Card from "../components/ui/Card";
 
 const carouselImages = [
-  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC_HNtzab6ojgN54e2XDDJ31nBF6n84Iulpg&s",
-  "https://popmenucloud.com/cdn-cgi/image/width%3D1200%2Cheight%3D1200%2Cfit%3Dscale-down%2Cformat%3Dauto%2Cquality%3D60/pwxhmyfv/ff08ff76-82fc-4acd-b225-d03fb6b82b1f.jpg",
-  "https://www.budgetbytes.com/wp-content/uploads/2024/06/Grilled-Salmon-Overhead.jpg",
-  "https://cdn.loveandlemons.com/wp-content/uploads/2020/06/IMG_25456.jpg",
+  {
+    url: "https://popmenucloud.com/cdn-cgi/image/width%3D1200%2Cheight%3D1200%2Cfit%3Dscale-down%2Cformat%3Dauto%2Cquality%3D60/pwxhmyfv/ff08ff76-82fc-4acd-b225-d03fb6b82b1f.jpg",
+    title: "Culinary Artistry",
+    desc: "Join the community of fine dining enthusiasts."
+  },
+  {
+    url: "https://www.budgetbytes.com/wp-content/uploads/2024/06/Grilled-Salmon-Overhead.jpg",
+    title: "Personalized Picks",
+    desc: "Get recommendations based on your unique palate."
+  },
+  {
+    url: "https://cdn.loveandlemons.com/wp-content/uploads/2020/06/IMG_25456.jpg",
+    title: "Effortless Booking",
+    desc: "Reserve your favorite table in seconds."
+  }
 ];
 
 function Signup() {
   const navigate = useNavigate();
-  const [transitioning, setTransitioning] = useState(false);
   const [currentImage, setCurrentImage] = useState(0);
   const [formData, setFormData] = useState({
     name: "",
@@ -32,7 +46,7 @@ function Signup() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % carouselImages.length);
-    }, 3000);
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -42,14 +56,12 @@ function Signup() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (formData.password !== formData.confirmPassword) {
       toast.error("Passwords do not match");
       return;
     }
 
     setIsSubmitting(true);
-
     try {
       const response = await axios.post("/auth/signup", {
         name: formData.name,
@@ -62,12 +74,12 @@ function Signup() {
         throw new Error("Invalid signup response");
       }
 
-      toast.success("Signup successful");
+      toast.success("Welcome aboard!");
       setAuth(payload.accessToken, payload.user, payload.refreshToken || null);
       navigate("/");
     } catch (err) {
       const message = getApiErrorMessage(err, "Signup failed");
-      toast.error(`Signup failed: ${message}`);
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -75,203 +87,181 @@ function Signup() {
 
   const handleGoogleSignup = async () => {
     setIsGoogleLoading(true);
-
     try {
       const result = await signInWithPopup(firebaseAuth, googleAuthProvider);
       const user = result.user;
       const idToken = await user.getIdToken();
 
       await syncGoogleUserToFirestore(user);
+      const response = await axios.post("/auth/google", { idToken });
+      const payload = response.data?.data;
 
-      try {
-        const response = await axios.post("/auth/google", { idToken });
-        const payload = response.data?.data;
-
-        if (payload?.accessToken && payload?.user) {
-          setAuth(
-            payload.accessToken,
-            payload.user,
-            payload.refreshToken || null,
-          );
-        } else {
-          setAuth(idToken, {
-            name: user.displayName || "Google User",
-            email: user.email,
-            authProvider: "google",
-          });
-        }
-      } catch (apiError) {
-        if (apiError.response?.status !== 501) {
-          throw apiError;
-        }
-
-        setAuth(idToken, {
-          name: user.displayName || "Google User",
-          email: user.email,
-          authProvider: "google",
-        });
+      if (payload?.accessToken && payload?.user) {
+        setAuth(payload.accessToken, payload.user, payload.refreshToken || null);
       }
-
+      
       toast.success("Google signup successful!");
       navigate("/");
     } catch (error) {
-      toast.error("Google signup failed");
-      console.error(error);
+      toast.error("Google connection failed");
     } finally {
       setIsGoogleLoading(false);
     }
   };
 
-  const handleLoginClick = (e) => {
-    e.preventDefault();
-    setTransitioning(true);
-    setTimeout(() => navigate("/login"), 350);
-  };
-
   return (
-    <div
-      className={`min-h-screen grid lg:grid-cols-2 bg-stone-100 transition-all duration-300 ${
-        transitioning ? "opacity-0 -translate-y-2" : "opacity-100"
-      }`}
-    >
-      <div className="p-4 sm:p-8 lg:p-12 flex items-center justify-center order-2 lg:order-1">
-        <div className="w-full max-w-md rounded-3xl border border-black/10 bg-white shadow-xl p-6 sm:p-8">
-          <div className="mb-6">
-            <h2 className="text-3xl font-bold text-stone-900">
-              Create Account
-            </h2>
-            <p className="text-stone-500 mt-1 text-sm">
-              Join Delicial and start exploring premium dishes.
-            </p>
-          </div>
+    <div className="min-h-screen bg-surface-container flex items-center justify-center p-4 sm:p-6 md:p-8">
+      <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-8 items-stretch">
+        
+        {/* Left Side: Form */}
+        <div className="flex flex-col justify-center order-2 lg:order-1">
+          <Card variant="elevated" className="p-8 md:p-12 !rounded-[48px] shadow-2xl bg-surface border border-outline-variant">
+            <header className="mb-8">
+              <h2 className="text-4xl font-black text-on-surface tracking-tight">Create Account</h2>
+              <p className="text-on-surface-variant mt-2">Join Delicial for an exclusive dining journey.</p>
+            </header>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
-                Full Name
-              </label>
-              <input
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <TextField
+                label="Full Name"
                 name="name"
-                type="text"
-                required
+                icon={User}
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="Your name"
-                className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-stone-900 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400"
+                required
               />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
-                Email
-              </label>
-              <input
+              <TextField
+                label="Email Address"
                 name="email"
                 type="email"
-                required
+                icon={Mail}
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-stone-900 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
-                Password
-              </label>
-              <input
-                name="password"
-                type="password"
                 required
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Create password"
-                className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-stone-900 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400"
               />
+              <div className="grid md:grid-cols-2 gap-4">
+                <TextField
+                  label="Password"
+                  name="password"
+                  type="password"
+                  icon={Lock}
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
+                <TextField
+                  label="Confirm Password"
+                  name="confirmPassword"
+                  type="password"
+                  icon={ShieldCheck}
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="p-4 bg-surface-container rounded-2xl border border-outline-variant">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input type="checkbox" required className="mt-1 w-4 h-4 rounded border-outline text-primary focus:ring-primary" />
+                  <span className="text-sm text-on-surface-variant leading-relaxed">
+                    I agree to the <span className="text-primary font-bold">Terms of Service</span> and <span className="text-primary font-bold">Privacy Policy</span>.
+                  </span>
+                </label>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full h-14 !rounded-2xl text-lg mt-2"
+                iconSuffix={ArrowRight}
+              >
+                {isSubmitting ? "Creating Account..." : "Join Now"}
+              </Button>
+            </form>
+
+            <div className="relative my-8">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-outline-variant"></div>
+              </div>
+              <div className="relative flex justify-center text-[10px] uppercase tracking-[0.2em] font-black">
+                <span className="bg-surface px-4 text-on-surface-variant">Social Authentication</span>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-1">
-                Confirm Password
-              </label>
-              <input
-                name="confirmPassword"
-                type="password"
-                required
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                placeholder="Re-enter password"
-                className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-stone-900 focus:outline-none focus:ring-2 focus:ring-red-200 focus:border-red-400"
-              />
-            </div>
-
-            <label className="flex items-start gap-2 text-sm text-stone-600">
-              <input type="checkbox" required className="mt-1" />
-              <span>I agree to the Terms and Privacy Policy.</span>
-            </label>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 text-white py-3 font-semibold hover:bg-red-700 transition"
+            <Button
+              type="button"
+              variant="outlined"
+              onClick={handleGoogleSignup}
+              disabled={isGoogleLoading}
+              className="w-full h-14 !rounded-2xl border-2 hover:bg-surface-container transition-all"
             >
-              {isSubmitting ? "Creating account..." : "Create Account"}
-              <ArrowRight size={16} />
-            </button>
-          </form>
+              <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5 mr-3" alt="Google" />
+              {isGoogleLoading ? "Connecting..." : "Continue with Google"}
+            </Button>
 
-          <div className="my-4 flex items-center gap-3 text-xs text-stone-400">
-            <div className="h-px bg-stone-200 flex-1" />
-            OR CONTINUE WITH
-            <div className="h-px bg-stone-200 flex-1" />
-          </div>
-
-          <button
-            type="button"
-            onClick={handleGoogleSignup}
-            disabled={isGoogleLoading}
-            className="w-full rounded-xl border border-stone-300 bg-white py-3 font-medium text-stone-800 hover:bg-stone-50 transition disabled:opacity-60"
-          >
-            {isGoogleLoading ? "Connecting Google..." : "Continue with Google"}
-          </button>
-
-          <p className="text-center text-sm text-stone-600 mt-6">
-            Already have an account?{" "}
-            <RouterLink
-              to="/login"
-              onClick={handleLoginClick}
-              className="font-semibold text-red-600 hover:text-red-700"
-            >
-              Sign in
-            </RouterLink>
-          </p>
+            <footer className="mt-8 text-center">
+              <p className="text-on-surface-variant font-medium">
+                Already part of the family?{" "}
+                <RouterLink
+                  to="/login"
+                  className="text-primary font-black hover:underline inline-flex items-center gap-1"
+                >
+                  <ChevronLeft size={16} /> Sign In
+                </RouterLink>
+              </p>
+            </footer>
+          </Card>
         </div>
-      </div>
 
-      <div className="hidden lg:flex relative overflow-hidden p-8 order-1 lg:order-2">
-        <div className="w-full rounded-3xl border border-black/10 bg-stone-900 p-8 text-white flex flex-col justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-medium text-amber-200">
-              <Sparkles size={14} />
-              New Here?
+        {/* Right Side: Visual Experience */}
+        <div className="hidden lg:flex flex-col justify-between p-8 bg-on-surface text-surface rounded-[48px] relative overflow-hidden shadow-2xl order-1 lg:order-2">
+          <div className="absolute top-0 left-0 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -ml-48 -mt-48" />
+          
+          <div className="relative z-10 space-y-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-surface/10 rounded-full border border-surface/10 text-primary font-bold text-xs tracking-widest uppercase">
+              <Sparkles size={16} />
+              New Member
             </div>
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight">
-              Build your
-              <br />
-              personalized dining flow.
+            <h1 className="text-5xl font-black tracking-tighter leading-[1.1]">
+              The Kitchen <br />
+              <span className="text-primary">Is Always Open</span>
             </h1>
-            <p className="mt-3 text-stone-200 max-w-md">
-              Save favorites, discover signature picks, and order faster.
+            <p className="text-surface-variant/70 text-lg max-w-sm">
+              Discover a world of flavors tailored just for you.
             </p>
           </div>
 
-          <div className="rounded-2xl overflow-hidden border border-white/20 bg-white/5">
-            <img
-              src={carouselImages[currentImage]}
-              alt="Featured dish"
-              className="w-full h-72 object-cover"
-            />
+          <div className="relative z-10 mt-12 flex-1 flex flex-col justify-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentImage}
+                initial={{ opacity: 0, scale: 0.95, x: -20 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 1.05, x: 20 }}
+                className="space-y-6"
+              >
+                <div className="aspect-[4/3] rounded-[32px] overflow-hidden border-4 border-surface/10 shadow-2xl">
+                  <img
+                    src={carouselImages[currentImage].url}
+                    alt={carouselImages[currentImage].title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold">{carouselImages[currentImage].title}</h3>
+                  <p className="text-surface-variant/60">{carouselImages[currentImage].desc}</p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="relative z-10 pt-8 flex gap-2 justify-end">
+            {carouselImages.map((_, idx) => (
+              <div 
+                key={idx} 
+                className={`h-1.5 rounded-full transition-all duration-500 ${currentImage === idx ? "w-8 bg-primary" : "w-2 bg-surface/20"}`} 
+              />
+            ))}
           </div>
         </div>
       </div>

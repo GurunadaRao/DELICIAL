@@ -1,4 +1,4 @@
-import { Mail, MessageSquareText, ShieldCheck, Timer } from "lucide-react";
+import { Mail, MessageSquareText, ShieldCheck } from "lucide-react";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
 

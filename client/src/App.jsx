@@ -28,9 +28,6 @@ import KitchenStandards from "./pages/KitchenStandards";
 import EmailSupport from "./pages/EmailSupport";
 import PhoneSupport from "./pages/PhoneSupport";
 import ContactLocation from "./pages/ContactLocation";
-import CheckoutOrderSummary from "./pages/CheckoutOrderSummary";
-import CheckoutAddress from "./pages/CheckoutAddress";
-import CheckoutPaymentMethod from "./pages/CheckoutPaymentMethod";
 import { useAuthStore } from "./store/authStore";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthRedirectRoute from "./components/AuthRedirectRoute";
@@ -111,6 +108,22 @@ function App() {
           }
         />
         <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute>
+              <Checkout />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/payment"
+          element={
+            <ProtectedRoute>
+              <Checkout />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/Payment"
           element={
             <ProtectedRoute>
@@ -154,7 +167,7 @@ function App() {
           path="/checkout/order-summary"
           element={
             <ProtectedRoute>
-              <CheckoutOrderSummary />
+              <Checkout />
             </ProtectedRoute>
           }
         />
@@ -162,7 +175,7 @@ function App() {
           path="/checkout/address"
           element={
             <ProtectedRoute>
-              <CheckoutAddress />
+              <Checkout />
             </ProtectedRoute>
           }
         />
@@ -170,7 +183,7 @@ function App() {
           path="/checkout/payment-method"
           element={
             <ProtectedRoute>
-              <CheckoutPaymentMethod />
+              <Checkout />
             </ProtectedRoute>
           }
         />

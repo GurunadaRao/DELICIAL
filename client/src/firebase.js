@@ -5,20 +5,20 @@ import { getFirestore } from "firebase/firestore";
 const firebaseConfig = {
   apiKey:
     import.meta.env.VITE_FIREBASE_API_KEY ||
-    "AIzaSyDv9x7bXIaMJ1rdlBbaQrFqSmtWmhPEtrk",
+    "AIzaSyB4Bix7i3SaaZ0QIY_4DJvZCArOXxNOzes",
   authDomain:
     import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ||
-    "delicial-5a1f0.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "delicial-5a1f0",
+    "delicial-625f2.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "delicial-625f2",
   storageBucket:
     import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ||
-    "delicial-5a1f0.firebasestorage.app",
+    "delicial-625f2.firebasestorage.app",
   messagingSenderId:
-    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "862931410572",
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "479716206182",
   appId:
     import.meta.env.VITE_FIREBASE_APP_ID ||
-    "1:862931410572:web:0624881a010cf86a92a5a9",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-ZN66B1M0YX",
+    "1:479716206182:web:5e775d43530c28fe92afa7",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-Q0KWL9XN71",
 };
 
 export const firebaseApp = initializeApp(firebaseConfig);

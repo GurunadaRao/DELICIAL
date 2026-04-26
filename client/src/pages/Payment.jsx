@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   CreditCard,
   Truck,
@@ -11,7 +11,13 @@ import {
   LocateFixed,
   MapPinned,
   Save,
+  ShoppingBag,
+  Info,
+  Check,
 } from "lucide-react";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements } from "@stripe/react-stripe-js";
+import StripePaymentForm from "../components/StripePaymentForm";
 import { toast } from "react-hot-toast";
 import { getJSON, removeKey, setJSON } from "../utils/storage";
 import axios from "../utils/axios";
@@ -33,6 +39,14 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 
+// UI Components
+import Button from "../components/ui/Button";
+import TextField from "../components/ui/TextField";
+import Card from "../components/ui/Card";
+import StepPanel from "../components/ui/StepPanel";
+import Navbar from "../components/navbar";
+import Footer from "../components/Footer";
+
 const markerIcon = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
@@ -41,11 +55,16 @@ const markerIcon = new L.Icon({
   popupAnchor: [1, -34],
 });
 
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
+
 function Checkout() {
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [activeStep, setActiveStep] = useState(1);
+  const [completedSteps, setCompletedSteps] = useState([]);
+  
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [saveAddress, setSaveAddress] = useState(true);
   const [savedAddresses, setSavedAddresses] = useState([]);
@@ -64,6 +83,7 @@ function Checkout() {
     city: "",
     pincode: "",
   });
+  const [clientSecret, setClientSecret] = useState("");
 
   useEffect(() => {
     const user = getJSON("user", null);
@@ -74,7 +94,6 @@ function Checkout() {
     }
 
     const cart = getJSON("cart", []);
-
     if (!cart.length) {
       toast.error("Your cart is empty");
       navigate("/menu");
@@ -97,19 +116,18 @@ function Checkout() {
     [cartItems],
   );
   const tax = Math.round(subtotal * 0.1);
-  const finalTotal = subtotal + tax;
+  const deliveryFee = 25;
+  const finalTotal = subtotal + tax + deliveryFee;
 
   const handleChange = (key, value) => {
     if (key === "phone") {
       setForm((prev) => ({ ...prev, phone: normalizePhoneInput(value) }));
       return;
     }
-
     if (key === "pincode") {
       setForm((prev) => ({ ...prev, pincode: normalizePincodeInput(value) }));
       return;
     }
-
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -122,55 +140,56 @@ function Checkout() {
     });
 
   const reverseGeocode = async (lat, lng) => {
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1`;
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error("Reverse geocoding failed");
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Reverse geocoding failed");
+
+      const payload = await response.json();
+      const address = payload?.address || {};
+      const city = address.city || address.town || address.village || address.county || "";
+      const streetParts = [
+        address.house_number,
+        address.road || address.suburb || address.neighbourhood,
+      ].filter(Boolean);
+
+      return {
+        city,
+        street: streetParts.join(" ").trim() || payload?.display_name || "",
+        landmark: address.suburb || address.neighbourhood || "",
+        pincode: normalizePincodeInput(address.postcode || ""),
+      };
+    } catch (err) {
+      console.error(err);
+      return null;
     }
-
-    const payload = await response.json();
-    const address = payload?.address || {};
-    const city =
-      address.city || address.town || address.village || address.county || "";
-    const streetParts = [
-      address.house_number,
-      address.road || address.suburb || address.neighbourhood,
-    ].filter(Boolean);
-
-    return {
-      city,
-      street: streetParts.join(" ").trim() || payload?.display_name || "",
-      landmark: address.suburb || address.neighbourhood || "",
-      pincode: normalizePincodeInput(address.postcode || ""),
-    };
   };
 
   const handleUseCurrentLocation = async () => {
     if (!navigator.geolocation) {
-      toast.error("Geolocation is not supported in this browser");
+      toast.error("Geolocation is not supported");
       return;
     }
-
     try {
       setIsResolvingLocation(true);
       const position = await getCurrentPosition();
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
-
       setDeliveryLocation({ lat, lng });
 
       const resolved = await reverseGeocode(lat, lng);
-      setForm((prev) => ({
-        ...prev,
-        city: resolved.city || prev.city,
-        street: resolved.street || prev.street,
-        landmark: resolved.landmark || prev.landmark,
-        pincode: resolved.pincode || prev.pincode,
-      }));
-
-      toast.success("Location detected and address auto-filled");
+      if (resolved) {
+        setForm((prev) => ({
+          ...prev,
+          city: resolved.city || prev.city,
+          street: resolved.street || prev.street,
+          landmark: resolved.landmark || prev.landmark,
+          pincode: resolved.pincode || prev.pincode,
+        }));
+        toast.success("Location detected!");
+      }
     } catch {
-      toast.error("Unable to fetch your live location details");
+      toast.error("Unable to fetch your location");
     } finally {
       setIsResolvingLocation(false);
     }
@@ -194,43 +213,57 @@ function Checkout() {
     if (selected.location?.lat && selected.location?.lng) {
       setDeliveryLocation(selected.location);
     }
-
-    toast.success("Saved address applied");
+    toast.success("Address applied");
   };
 
-  const validate = () => {
+  const validateStep1 = () => {
     if (!isNonEmpty(form.name)) return "Name is required";
-    if (!isValidPhone10(form.phone))
-      return "Enter a valid 10-digit phone number";
-    if (!isValidEmail(form.email)) return "Enter a valid email";
+    if (!isValidPhone10(form.phone)) return "Valid phone required";
+    if (!isValidEmail(form.email)) return "Valid email required";
     if (!isNonEmpty(form.street)) return "Address is required";
     if (!isNonEmpty(form.city)) return "City is required";
-    if (!isValidPincode6(form.pincode)) return "Enter a valid 6-digit pincode";
+    if (!isValidPincode6(form.pincode)) return "Valid pincode required";
     return null;
   };
 
-  const placeOrder = async () => {
-    const error = validate();
-    if (error) {
-      toast.error(error);
-      return;
+  const nextStep = () => {
+    if (activeStep === 1) {
+      const err = validateStep1();
+      if (err) {
+        toast.error(err);
+        return;
+      }
     }
+    setCompletedSteps([...new Set([...completedSteps, activeStep])]);
+    setActiveStep(activeStep + 1);
 
+    if (activeStep === 2 && paymentMethod === "online") {
+      fetchPaymentIntent();
+    }
+  };
+
+  const fetchPaymentIntent = async () => {
+    try {
+      const response = await axios.post("/payments/create-payment-intent", {
+        amount: finalTotal,
+      });
+      setClientSecret(response.data.data.clientSecret);
+    } catch (error) {
+      console.error("Failed to fetch payment intent:", error);
+      toast.error("Failed to initialize payment. Please try again.");
+    }
+  };
+
+  const placeOrder = async (stripePaymentIntent = null) => {
     setProcessing(true);
-
-    // Simulate payment gateway processing for better UX while staying local-first.
-    if (paymentMethod === "online") {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-    }
+    
+    // If online payment succeeded, use the payment intent ID
+    const isOnlinePaid = paymentMethod === "online" && stripePaymentIntent?.status === "succeeded";
 
     if (saveAddress) {
       const existing = getJSON("savedAddresses", []);
       const signature = `${form.street}|${form.city}|${form.pincode}`;
-      const found = existing.find(
-        (item) => `${item.street}|${item.city}|${item.pincode}` === signature,
-      );
-
-      if (!found) {
+      if (!existing.find(i => `${i.street}|${i.city}|${i.pincode}` === signature)) {
         const newAddress = {
           id: `addr_${Date.now()}`,
           label: `${form.street}, ${form.city}`,
@@ -240,7 +273,6 @@ function Checkout() {
         };
         existing.unshift(newAddress);
         setJSON("savedAddresses", existing);
-        setSavedAddresses(existing);
       }
     }
 
@@ -249,353 +281,323 @@ function Checkout() {
       const response = await axios.post("/orders", {
         totalAmount: finalTotal,
         paymentMethod,
-        paymentStatus: paymentMethod === "online" ? "Paid" : "Pending",
+        paymentStatus: isOnlinePaid ? "Paid" : "Pending",
+        stripePaymentId: stripePaymentIntent?.id,
         orderItems: cartItems.map((item) => ({
           name: item.name,
           qty: item.quantity,
           price: item.price,
         })),
-        deliveryAddress: {
-          ...form,
-          location: deliveryLocation,
-        },
+        deliveryAddress: { ...form, location: deliveryLocation },
       });
-
-      backendOrder = response.data?.data || null;
+      backendOrder = response.data?.data;
     } catch (error) {
-      const message = getApiErrorMessage(
-        error,
-        "Unable to save order on server. Saved locally.",
-      );
-      toast.error(message);
+      toast.error(getApiErrorMessage(error, "Order saved locally."));
     }
 
     const orderData = backendOrder || {
       _id: `DL${Date.now().toString().slice(-8)}`,
       createdAt: new Date().toISOString(),
-      paymentStatus: paymentMethod === "online" ? "Paid" : "Pending",
+      paymentStatus: isOnlinePaid ? "Paid" : "Pending",
       totalAmount: finalTotal,
-      orderItems: cartItems.map((item) => ({
-        name: item.name,
-        qty: item.quantity,
-        price: item.price,
-      })),
+      orderItems: cartItems.map((i) => ({ name: i.name, qty: i.quantity, price: i.price })),
     };
 
-    const orderHistory = getJSON("orderHistory", []);
-    orderHistory.unshift({
-      ...orderData,
-      deliveryAddress: {
-        ...form,
-        location: deliveryLocation,
-      },
-      paymentMethod,
-    });
-    setJSON("orderHistory", orderHistory);
+    const history = getJSON("orderHistory", []);
+    history.unshift({ ...orderData, deliveryAddress: { ...form, location: deliveryLocation }, paymentMethod });
+    setJSON("orderHistory", history);
     setJSON("lastOrder", orderData);
     removeKey("cart");
 
-    toast.success("Order placed successfully");
+    toast.success("Order placed!");
     setProcessing(false);
-
-    navigate("/order-success", {
-      state: {
-        orderData,
-        deliveryAddress: form,
-        paymentMethod,
-      },
-    });
+    navigate("/order-success", { state: { orderData, deliveryAddress: form, paymentMethod } });
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen grid place-items-center bg-stone-100">
-        <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-red-600" />
-      </div>
-    );
-  }
+  if (loading) return <div className="min-h-screen bg-surface flex items-center justify-center"><div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
 
   return (
-    <div className="min-h-screen bg-stone-100 py-8 px-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-black text-stone-900">Checkout</h1>
-          <p className="text-stone-600 mt-1">
-            Complete your details and place your order
-          </p>
-        </div>
+    <div className="min-h-screen bg-surface-container">
+      <Navbar />
+      <main className="max-w-7xl mx-auto px-4 pt-24 pb-12">
+        <div className="grid lg:grid-cols-3 gap-8">
+          
+          {/* Left Column: Progressive Stepper */}
+          <div className="lg:col-span-2 space-y-4">
+            <header className="mb-6">
+              <h1 className="text-3xl font-bold text-on-surface">Checkout</h1>
+              <p className="text-on-surface-variant">Complete these steps to finalize your order</p>
+            </header>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="lg:col-span-2 rounded-3xl border border-black/10 bg-white p-6 shadow-sm"
-          >
-            <h2 className="text-xl font-bold text-stone-900 mb-4">
-              Delivery Details
-            </h2>
-
-            {savedAddresses.length > 0 && (
-              <div className="mb-4 rounded-xl border border-stone-200 bg-stone-50 p-3">
-                <label className="block text-sm font-medium text-stone-700 mb-1">
-                  Use Saved Address
-                </label>
-                <select
-                  value={selectedAddressId}
-                  onChange={(e) => applySavedAddress(e.target.value)}
-                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-red-400"
-                >
-                  <option value="">Select a saved address</option>
-                  {savedAddresses.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <div className="grid md:grid-cols-2 gap-4">
-              <Input
-                label="Full Name"
-                icon={User}
-                value={form.name}
-                onChange={(v) => handleChange("name", v)}
-              />
-              <Input
-                label="Phone"
-                icon={Phone}
-                value={form.phone}
-                onChange={(v) => handleChange("phone", v)}
-                type="tel"
-                inputMode="numeric"
-                maxLength={10}
-              />
-              <Input
-                label="Email"
-                icon={Mail}
-                value={form.email}
-                onChange={(v) => handleChange("email", v)}
-              />
-              <Input
-                label="City"
-                icon={MapPin}
-                value={form.city}
-                onChange={(v) => handleChange("city", v)}
-              />
-              <div className="md:col-span-2">
-                <Input
-                  label="Street Address"
-                  icon={MapPin}
-                  value={form.street}
-                  onChange={(v) => handleChange("street", v)}
-                />
-              </div>
-              <Input
-                label="Landmark"
-                icon={MapPin}
-                value={form.landmark}
-                onChange={(v) => handleChange("landmark", v)}
-              />
-              <Input
-                label="Pincode"
-                icon={MapPin}
-                value={form.pincode}
-                onChange={(v) => handleChange("pincode", v)}
-                inputMode="numeric"
-                maxLength={6}
-              />
-            </div>
-
-            <div className="mt-6 rounded-2xl border border-black/10 bg-stone-50 p-4">
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <h3 className="text-lg font-semibold text-stone-900 inline-flex items-center gap-2">
-                  <MapPinned size={18} /> Live Delivery Location
-                </h3>
-                <button
-                  type="button"
-                  onClick={handleUseCurrentLocation}
-                  disabled={isResolvingLocation}
-                  className="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100"
-                >
-                  <LocateFixed size={15} />
-                  {isResolvingLocation
-                    ? "Detecting location..."
-                    : "Use Current Location"}
-                </button>
-              </div>
-
-              <p className="mt-2 text-xs text-stone-600">
-                Pin point your delivery location on map for accurate drop-off.
-              </p>
-
-              <div className="mt-3 overflow-hidden rounded-xl border border-stone-200">
-                <MapContainer
-                  center={deliveryLocation}
-                  zoom={15}
-                  style={{ height: 280, width: "100%" }}
-                >
-                  <MapRecenter center={deliveryLocation} />
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  />
-                  <Marker position={deliveryLocation} icon={markerIcon} />
-                  <MapClickHandler onLocationPick={setDeliveryLocation} />
-                </MapContainer>
-              </div>
-
-              <p className="mt-2 text-xs text-stone-700">
-                Selected: {deliveryLocation.lat.toFixed(5)},{" "}
-                {deliveryLocation.lng.toFixed(5)}
-              </p>
-            </div>
-
-            <label className="mt-4 inline-flex items-center gap-2 text-sm text-stone-700">
-              <input
-                type="checkbox"
-                checked={saveAddress}
-                onChange={(e) => setSaveAddress(e.target.checked)}
-                className="h-4 w-4 rounded border-stone-300"
-              />
-              <span className="inline-flex items-center gap-1">
-                <Save size={14} /> Save this address for future deliveries
-              </span>
-            </label>
-
-            <h3 className="text-lg font-semibold text-stone-900 mt-7 mb-3">
-              Payment Method
-            </h3>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <MethodCard
-                active={paymentMethod === "cod"}
-                onClick={() => setPaymentMethod("cod")}
-                title="Cash On Delivery"
-                subtitle="Pay when your order arrives"
-                icon={Truck}
-              />
-              <MethodCard
-                active={paymentMethod === "online"}
-                onClick={() => setPaymentMethod("online")}
-                title="Online Payment"
-                subtitle="UPI / card simulation"
-                icon={CreditCard}
-              />
-            </div>
-          </motion.div>
-
-          <motion.aside
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm h-fit"
-          >
-            <h2 className="text-xl font-bold text-stone-900">Order Summary</h2>
-            <div className="mt-4 space-y-3">
-              {cartItems.map((item) => (
-                <div key={item.id} className="flex justify-between text-sm">
-                  <span className="text-stone-700">
-                    {item.name} x{item.quantity}
-                  </span>
-                  <span className="font-medium text-stone-900">
-                    ₹{item.price * item.quantity}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-5 space-y-2 border-t border-stone-200 pt-4 text-sm">
-              <div className="flex justify-between text-stone-600">
-                <span>Subtotal</span>
-                <span>₹{subtotal}</span>
-              </div>
-              <div className="flex justify-between text-stone-600">
-                <span>Tax</span>
-                <span>₹{tax}</span>
-              </div>
-              <div className="flex justify-between text-base font-bold text-stone-900">
-                <span>Total</span>
-                <span>₹{finalTotal}</span>
-              </div>
-            </div>
-
-            <button
-              onClick={placeOrder}
-              disabled={processing}
-              className="mt-6 w-full rounded-xl bg-red-600 py-3 font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
+            {/* Step 1: Address & Location */}
+            <StepPanel
+              title="Delivery Address"
+              stepNumber={1}
+              isActive={activeStep === 1}
+              isCompleted={completedSteps.includes(1)}
+              onEdit={() => setActiveStep(1)}
+              summary={isNonEmpty(form.street) ? `${form.street}, ${form.city}` : null}
             >
-              {processing ? "Processing..." : "Place Order"}
-            </button>
-          </motion.aside>
+              <div className="space-y-6">
+                {savedAddresses.length > 0 && (
+                  <div className="p-4 rounded-md bg-surface-container border border-outline-variant">
+                    <label className="block text-sm font-semibold mb-2">Use Saved Address</label>
+                    <select 
+                      value={selectedAddressId}
+                      onChange={(e) => applySavedAddress(e.target.value)}
+                      className="w-full h-12 rounded-sm border border-outline bg-surface px-3 outline-none focus:border-primary"
+                    >
+                      <option value="">New Address</option>
+                      {savedAddresses.map(addr => <option key={addr.id} value={addr.id}>{addr.label}</option>)}
+                    </select>
+                  </div>
+                )}
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <TextField label="Full Name" value={form.name} onChange={e => handleChange('name', e.target.value)} />
+                  <TextField label="Phone Number" value={form.phone} onChange={e => handleChange('phone', e.target.value)} maxLength={10} />
+                  <TextField label="Email" value={form.email} onChange={e => handleChange('email', e.target.value)} />
+                  <TextField label="City" value={form.city} onChange={e => handleChange('city', e.target.value)} />
+                  <div className="md:col-span-2">
+                    <TextField label="Street Address" value={form.street} onChange={e => handleChange('street', e.target.value)} />
+                  </div>
+                  <TextField label="Landmark (Optional)" value={form.landmark} onChange={e => handleChange('landmark', e.target.value)} />
+                  <TextField label="Pincode" value={form.pincode} onChange={e => handleChange('pincode', e.target.value)} maxLength={6} />
+                </div>
+
+                <Card variant="outlined" className="space-y-3">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center gap-2 font-semibold"><MapPinned size={18} /> Confirm Location</div>
+                    <Button variant="tonal" iconPrefix={LocateFixed} onClick={handleUseCurrentLocation} disabled={isResolvingLocation}>
+                      {isResolvingLocation ? "Locating..." : "Use Current Location"}
+                    </Button>
+                  </div>
+                  <div className="h-64 rounded-sm overflow-hidden border border-outline-variant">
+                    <MapContainer center={deliveryLocation} zoom={15} style={{ height: '100%', width: '100%' }}>
+                      <MapRecenter center={deliveryLocation} />
+                      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                      <Marker position={deliveryLocation} icon={markerIcon} />
+                      <MapClickHandler onLocationPick={setDeliveryLocation} />
+                    </MapContainer>
+                  </div>
+                </Card>
+
+                <Card variant="filled" className="bg-primary/5 border border-primary/10">
+                  <h4 className="text-sm font-bold flex items-center gap-2 mb-2">
+                    <Info size={16} /> Address Quality Tips
+                  </h4>
+                  <ul className="text-xs space-y-1 text-on-surface-variant">
+                    <li className="flex items-center gap-2">
+                      <Check size={12} className="text-primary" /> Street + landmark clearly mentioned
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check size={12} className="text-primary" /> Pincode and city are accurate
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check size={12} className="text-primary" /> Floor/apartment details included
+                    </li>
+                  </ul>
+                </Card>
+
+                <div className="flex justify-end">
+                  <Button onClick={nextStep}>Save and Continue</Button>
+                </div>
+              </div>
+            </StepPanel>
+
+            {/* Step 2: Payment Method */}
+            <StepPanel
+              title="Payment Method"
+              stepNumber={2}
+              isActive={activeStep === 2}
+              isCompleted={completedSteps.includes(2)}
+              onEdit={() => setActiveStep(2)}
+              summary={paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Payment'}
+            >
+              <div className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <Card 
+                    variant={paymentMethod === 'cod' ? 'tonal' : 'outlined'} 
+                    className={`cursor-pointer border-2 transition-all ${paymentMethod === 'cod' ? 'border-primary' : 'border-outline-variant hover:border-primary/50'}`}
+                    onClick={() => setPaymentMethod('cod')}
+                  >
+                    <div className="flex items-start gap-4">
+                      <Truck className="mt-1" />
+                      <div>
+                        <h4 className="font-bold">Cash on Delivery</h4>
+                        <p className="text-sm text-on-surface-variant">Pay in cash when rider arrives</p>
+                      </div>
+                    </div>
+                  </Card>
+
+                  <Card 
+                    variant={paymentMethod === 'online' ? 'tonal' : 'outlined'} 
+                    className={`cursor-pointer border-2 transition-all ${paymentMethod === 'online' ? 'border-primary' : 'border-outline-variant hover:border-primary/50'}`}
+                    onClick={() => setPaymentMethod('online')}
+                  >
+                    <div className="flex items-start gap-4">
+                      <CreditCard className="mt-1" />
+                      <div>
+                        <h4 className="font-bold">Online Payment</h4>
+                        <p className="text-sm text-on-surface-variant">UPI, Credit/Debit Cards</p>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+
+                <div className="bg-surface-container-high p-4 rounded-md border border-outline-variant flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-primary/10 p-2 rounded-full text-primary">
+                      <CreditCard size={20} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold">Secure SSL Encryption</p>
+                      <p className="text-xs text-on-surface-variant">PCI-aligned secure handling</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="w-8 h-5 bg-surface-variant rounded-sm opacity-50"></div>
+                    <div className="w-8 h-5 bg-surface-variant rounded-sm opacity-50"></div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3">
+                  <Button variant="text" onClick={() => setActiveStep(1)}>Back</Button>
+                  <Button onClick={nextStep}>
+                    {paymentMethod === 'online' ? 'Initialize Payment' : 'Select Payment'}
+                  </Button>
+                </div>
+              </div>
+            </StepPanel>
+
+            {/* Step 3: Final Review & Payment */}
+            <StepPanel
+              title={paymentMethod === 'online' ? "Secure Payment" : "Final Review"}
+              stepNumber={3}
+              isActive={activeStep === 3}
+              isCompleted={completedSteps.includes(3)}
+              onEdit={() => setActiveStep(3)}
+            >
+              <div className="space-y-6">
+                {paymentMethod === 'online' ? (
+                  clientSecret ? (
+                    <Elements stripe={stripePromise} options={{ clientSecret }}>
+                      <StripePaymentForm 
+                        total={finalTotal} 
+                        onPaymentSuccess={(paymentIntent) => placeOrder(paymentIntent)} 
+                      />
+                    </Elements>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center p-12 space-y-4">
+                      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                      <p className="text-on-surface-variant font-medium">Securing payment session...</p>
+                    </div>
+                  )
+                ) : (
+                  <>
+                    <Card variant="filled" className="bg-surface-container/50">
+                      <h4 className="font-bold mb-2">Order Review</h4>
+                      <p className="text-sm text-on-surface-variant">By clicking "Place Order", you agree to our terms of service and delivery policy.</p>
+                    </Card>
+                    
+                    <div className="flex justify-end gap-3">
+                      <Button variant="text" onClick={() => setActiveStep(2)}>Back</Button>
+                      <Button onClick={() => placeOrder()} disabled={processing}>
+                        {processing ? "Confirming..." : `Place Order • ₹${finalTotal}`}
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </StepPanel>
+          </div>
+
+          {/* Right Column: Order Summary Sidebar */}
+          <aside className="space-y-6">
+            <Card variant="elevated" className="sticky top-24">
+              <h2 className="text-xl font-bold flex items-center gap-2 mb-6">
+                <ShoppingBag size={22} /> Order Summary
+              </h2>
+              
+              <div className="max-h-[300px] overflow-y-auto space-y-4 mb-6 pr-2">
+                {cartItems.map(item => (
+                  <div key={item.id} className="flex justify-between items-start gap-4 text-sm">
+                    <div className="flex-1">
+                      <p className="font-semibold text-on-surface">{item.name}</p>
+                      <p className="text-xs text-on-surface-variant">Qty: {item.quantity}</p>
+                    </div>
+                    <p className="font-medium">₹{item.price * item.quantity}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2 border-t border-outline-variant pt-4 text-sm">
+                <div className="flex justify-between text-on-surface-variant">
+                  <span>Subtotal</span>
+                  <span>₹{subtotal}</span>
+                </div>
+                <div className="flex justify-between text-on-surface-variant">
+                  <span>Taxes (10%)</span>
+                  <span>₹{tax}</span>
+                </div>
+                <div className="flex justify-between text-on-surface-variant">
+                  <span>Delivery Fee</span>
+                  <span>₹{deliveryFee}</span>
+                </div>
+                <div className="flex justify-between text-xl font-black text-on-surface pt-2">
+                  <span>Total</span>
+                  <span className="text-primary">₹{finalTotal}</span>
+                </div>
+              </div>
+
+              {activeStep < 3 && (
+                <Button 
+                  className="w-full mt-8" 
+                  onClick={activeStep === 1 ? nextStep : activeStep === 2 ? nextStep : undefined}
+                >
+                  Continue to {activeStep === 1 ? "Payment" : "Review"}
+                </Button>
+              )}
+              
+              {activeStep === 3 && paymentMethod !== 'online' && (
+                <Button 
+                  className="w-full mt-8" 
+                  onClick={() => placeOrder()}
+                  disabled={processing}
+                >
+                  {processing ? "Processing..." : `Pay ₹${finalTotal}`}
+                </Button>
+              )}
+              
+              {activeStep === 3 && paymentMethod === 'online' && (
+                <p className="text-center text-xs text-on-surface-variant mt-8">
+                  Please complete the payment form on the left.
+                </p>
+              )}
+            </Card>
+
+            <div className="text-center">
+              <p className="text-xs text-on-surface-variant">100% Safe and Secure Payments</p>
+            </div>
+          </aside>
+
         </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 }
 
+// Leaflet Helpers
 function MapClickHandler({ onLocationPick }) {
-  useMapEvents({
-    click(event) {
-      onLocationPick({ lat: event.latlng.lat, lng: event.latlng.lng });
-    },
-  });
-
+  useMapEvents({ click(e) { onLocationPick({ lat: e.latlng.lat, lng: e.latlng.lng }); } });
   return null;
 }
 
 function MapRecenter({ center }) {
   const map = useMap();
-
-  useEffect(() => {
-    map.setView(center, map.getZoom(), { animate: true });
-  }, [center, map]);
-
+  useEffect(() => { map.setView(center, map.getZoom(), { animate: true }); }, [center, map]);
   return null;
-}
-
-function Input({
-  label,
-  icon: Icon,
-  value,
-  onChange,
-  type = "text",
-  inputMode,
-  maxLength,
-}) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-sm font-medium text-stone-700">
-        {label}
-      </span>
-      <div className="flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-2 focus-within:border-red-400">
-        <Icon size={16} className="text-stone-500" />
-        <input
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          inputMode={inputMode}
-          maxLength={maxLength}
-          className="w-full bg-transparent outline-none text-stone-900"
-        />
-      </div>
-    </label>
-  );
-}
-
-function MethodCard({ active, onClick, title, subtitle, icon: Icon }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`rounded-xl border p-4 text-left transition ${
-        active
-          ? "border-red-400 bg-red-50"
-          : "border-stone-300 bg-stone-50 hover:border-stone-400"
-      }`}
-    >
-      <Icon size={18} className={active ? "text-red-600" : "text-stone-600"} />
-      <p className="mt-2 font-semibold text-stone-900">{title}</p>
-      <p className="text-sm text-stone-600">{subtitle}</p>
-    </button>
-  );
 }
 
 export default Checkout;

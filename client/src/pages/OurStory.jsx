@@ -1,4 +1,4 @@
-import { Clock3, HeartHandshake, Leaf, Quote, Sparkles } from "lucide-react";
+import { Clock3, HeartHandshake, Leaf, Sparkles } from "lucide-react";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
 

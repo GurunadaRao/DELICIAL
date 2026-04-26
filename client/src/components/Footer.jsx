@@ -1,10 +1,10 @@
 import {
   Facebook,
-  Instagram,
   Link as LinkIcon,
   Mail,
   MapPin,
   Phone,
+  Instagram,
   Sparkles,
   Twitter,
 } from "lucide-react";

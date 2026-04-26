@@ -1,4 +1,4 @@
-import { Clock3, Headset, PhoneCall, PhoneForwarded } from "lucide-react";
+import { Clock3, Headset, Phone, PhoneForwarded } from "lucide-react";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
 

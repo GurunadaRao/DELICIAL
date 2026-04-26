@@ -1,5 +1,10 @@
 import { useMemo } from "react";
-import { BarChart3, Package, IndianRupee, ShoppingBag } from "lucide-react";
+import {
+  BarChart3,
+  Package,
+  IndianRupee,
+  ShoppingBag,
+} from "lucide-react";
 import { productsData } from "../data/products";
 
 function AdminDashboard() {
