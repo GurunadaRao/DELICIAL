@@ -23,9 +23,17 @@ const normalizeApiBaseUrl = (rawBaseUrl) => {
     return sanitized;
   }
 
-  // Accept both /api and /api/v1 inputs, but always target the versioned API.
+  if (sanitized.endsWith("/api/v1")) {
+    return sanitized;
+  }
+
+  // Accept server root, /api, and /api/v1 inputs, but always target the versioned API.
   if (sanitized.endsWith("/api")) {
     return `${sanitized}/v1`;
+  }
+
+  if (/^https?:\/\//i.test(sanitized)) {
+    return `${sanitized}/api/v1`;
   }
 
   return sanitized;

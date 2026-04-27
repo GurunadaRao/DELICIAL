@@ -4,6 +4,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import swaggerUi from "swagger-ui-express";
 import { randomUUID } from "crypto";
 import {
   cartRoutes,
@@ -15,6 +16,7 @@ import {
   paymentRoutes,
 } from "./src/presentation/routes/index.js";
 import { authRoutes } from "./src/modules/auth/index.js";
+import { swaggerSpec } from "./src/docs/swagger.js";
 
 dotenv.config();
 
@@ -108,6 +110,7 @@ app.use((req, res, next) => {
 
 // Routes
 app.use("/api/v1", writeLimiter);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/chat", chatLimiter, chatRoutes);
 app.use("/api/v1/auth", authRoutes);
