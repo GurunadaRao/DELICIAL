@@ -122,7 +122,7 @@ export default function ChatbotWidget() {
         citations: apiReply?.citations || [],
       };
       setMessages((prev) => [...prev, botMsg]);
-    } catch (error) {
+    } catch {
       const fallbackBotMsg = {
         id: Date.now() + 1,
         from: "bot",

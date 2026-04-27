@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 
+void motion;
+
 const LoadingPage = ({ onLoadingComplete }) => {
   const [loadingText, setLoadingText] = useState(
     "Preparing your dining experience...",

@@ -21,6 +21,8 @@ import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import Card from "../components/ui/Card";
 
+void motion;
+
 const carouselImages = [
   {
     url: "https://popmenucloud.com/cdn-cgi/image/width%3D1200%2Cheight%3D1200%2Cfit%3Dscale-down%2Cformat%3Dauto%2Cquality%3D60/pwxhmyfv/ff08ff76-82fc-4acd-b225-d03fb6b82b1f.jpg",
@@ -114,7 +116,7 @@ function Signup() {
 
       toast.success("Google signup successful!");
       navigate("/");
-    } catch (error) {
+    } catch {
       toast.error("Google connection failed");
     } finally {
       setIsGoogleLoading(false);

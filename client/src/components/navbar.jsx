@@ -1,14 +1,22 @@
 import { useState, useEffect } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { CircleUserRound, Menu, X, Bell, ShoppingBag, UtensilsCrossed } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  CircleUserRound,
+  Menu,
+  X,
+  Bell,
+  ShoppingBag,
+  UtensilsCrossed,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthStore } from "../store/authStore";
 import Button from "./ui/Button";
 
+void motion;
+
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const location = useLocation();
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -31,12 +39,16 @@ function Navbar() {
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 px-4 sm:px-8 py-4 ${scrolled ? "pt-2" : "pt-6"}`}>
-      <div className={`mx-auto max-w-7xl rounded-[28px] border transition-all duration-500 ${
-        scrolled 
-          ? "bg-surface/80 backdrop-blur-2xl border-outline-variant shadow-lg" 
-          : "bg-surface/40 backdrop-blur-md border-white/20 shadow-sm"
-      }`}>
+    <nav
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 px-4 sm:px-8 py-4 ${scrolled ? "pt-2" : "pt-6"}`}
+    >
+      <div
+        className={`mx-auto max-w-7xl rounded-[28px] border transition-all duration-500 ${
+          scrolled
+            ? "bg-surface/80 backdrop-blur-2xl border-outline-variant shadow-lg"
+            : "bg-surface/40 backdrop-blur-md border-white/20 shadow-sm"
+        }`}
+      >
         <div className="h-16 px-6 flex items-center justify-between">
           {/* Logo */}
           <NavLink
@@ -93,8 +105,20 @@ function Navbar() {
               </>
             ) : (
               <div className="flex items-center gap-2">
-                <Button variant="text" size="sm" onClick={() => navigate("/login")}>Login</Button>
-                <Button size="sm" className="px-6" onClick={() => navigate("/signup")}>Sign Up</Button>
+                <Button
+                  variant="text"
+                  size="sm"
+                  onClick={() => navigate("/login")}
+                >
+                  Login
+                </Button>
+                <Button
+                  size="sm"
+                  className="px-6"
+                  onClick={() => navigate("/signup")}
+                >
+                  Sign Up
+                </Button>
               </div>
             )}
           </div>
@@ -157,8 +181,19 @@ function Navbar() {
                     </>
                   ) : (
                     <>
-                      <Button variant="outlined" className="flex-1 h-14" onClick={() => navigate("/login")}>Login</Button>
-                      <Button className="flex-1 h-14" onClick={() => navigate("/signup")}>Sign Up</Button>
+                      <Button
+                        variant="outlined"
+                        className="flex-1 h-14"
+                        onClick={() => navigate("/login")}
+                      >
+                        Login
+                      </Button>
+                      <Button
+                        className="flex-1 h-14"
+                        onClick={() => navigate("/signup")}
+                      >
+                        Sign Up
+                      </Button>
                     </>
                   )}
                 </div>

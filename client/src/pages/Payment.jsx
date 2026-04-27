@@ -47,6 +47,8 @@ import StepPanel from "../components/ui/StepPanel";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
 
+void motion;
+
 const markerIcon = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
@@ -64,9 +66,9 @@ function Checkout() {
   const [processing, setProcessing] = useState(false);
   const [activeStep, setActiveStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState([]);
-  
+
   const [paymentMethod, setPaymentMethod] = useState("cod");
-  const [saveAddress, setSaveAddress] = useState(true);
+  const [saveAddress] = useState(true);
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [isResolvingLocation, setIsResolvingLocation] = useState(false);
@@ -147,7 +149,8 @@ function Checkout() {
 
       const payload = await response.json();
       const address = payload?.address || {};
-      const city = address.city || address.town || address.village || address.county || "";
+      const city =
+        address.city || address.town || address.village || address.county || "";
       const streetParts = [
         address.house_number,
         address.road || address.suburb || address.neighbourhood,
@@ -256,14 +259,19 @@ function Checkout() {
 
   const placeOrder = async (stripePaymentIntent = null) => {
     setProcessing(true);
-    
+
     // If online payment succeeded, use the payment intent ID
-    const isOnlinePaid = paymentMethod === "online" && stripePaymentIntent?.status === "succeeded";
+    const isOnlinePaid =
+      paymentMethod === "online" && stripePaymentIntent?.status === "succeeded";
 
     if (saveAddress) {
       const existing = getJSON("savedAddresses", []);
       const signature = `${form.street}|${form.city}|${form.pincode}`;
-      if (!existing.find(i => `${i.street}|${i.city}|${i.pincode}` === signature)) {
+      if (
+        !existing.find(
+          (i) => `${i.street}|${i.city}|${i.pincode}` === signature,
+        )
+      ) {
         const newAddress = {
           id: `addr_${Date.now()}`,
           label: `${form.street}, ${form.city}`,
@@ -300,33 +308,49 @@ function Checkout() {
       createdAt: new Date().toISOString(),
       paymentStatus: isOnlinePaid ? "Paid" : "Pending",
       totalAmount: finalTotal,
-      orderItems: cartItems.map((i) => ({ name: i.name, qty: i.quantity, price: i.price })),
+      orderItems: cartItems.map((i) => ({
+        name: i.name,
+        qty: i.quantity,
+        price: i.price,
+      })),
     };
 
     const history = getJSON("orderHistory", []);
-    history.unshift({ ...orderData, deliveryAddress: { ...form, location: deliveryLocation }, paymentMethod });
+    history.unshift({
+      ...orderData,
+      deliveryAddress: { ...form, location: deliveryLocation },
+      paymentMethod,
+    });
     setJSON("orderHistory", history);
     setJSON("lastOrder", orderData);
     removeKey("cart");
 
     toast.success("Order placed!");
     setProcessing(false);
-    navigate("/order-success", { state: { orderData, deliveryAddress: form, paymentMethod } });
+    navigate("/order-success", {
+      state: { orderData, deliveryAddress: form, paymentMethod },
+    });
   };
 
-  if (loading) return <div className="min-h-screen bg-surface flex items-center justify-center"><div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>;
+  if (loading)
+    return (
+      <div className="min-h-screen bg-surface flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
 
   return (
     <div className="min-h-screen bg-surface-container">
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 pt-24 pb-12">
         <div className="grid lg:grid-cols-3 gap-8">
-          
           {/* Left Column: Progressive Stepper */}
           <div className="lg:col-span-2 space-y-4">
             <header className="mb-6">
               <h1 className="text-3xl font-bold text-on-surface">Checkout</h1>
-              <p className="text-on-surface-variant">Complete these steps to finalize your order</p>
+              <p className="text-on-surface-variant">
+                Complete these steps to finalize your order
+              </p>
             </header>
 
             {/* Step 1: Address & Location */}
@@ -336,44 +360,95 @@ function Checkout() {
               isActive={activeStep === 1}
               isCompleted={completedSteps.includes(1)}
               onEdit={() => setActiveStep(1)}
-              summary={isNonEmpty(form.street) ? `${form.street}, ${form.city}` : null}
+              summary={
+                isNonEmpty(form.street) ? `${form.street}, ${form.city}` : null
+              }
             >
               <div className="space-y-6">
                 {savedAddresses.length > 0 && (
                   <div className="p-4 rounded-md bg-surface-container border border-outline-variant">
-                    <label className="block text-sm font-semibold mb-2">Use Saved Address</label>
-                    <select 
+                    <label className="block text-sm font-semibold mb-2">
+                      Use Saved Address
+                    </label>
+                    <select
                       value={selectedAddressId}
                       onChange={(e) => applySavedAddress(e.target.value)}
                       className="w-full h-12 rounded-sm border border-outline bg-surface px-3 outline-none focus:border-primary"
                     >
                       <option value="">New Address</option>
-                      {savedAddresses.map(addr => <option key={addr.id} value={addr.id}>{addr.label}</option>)}
+                      {savedAddresses.map((addr) => (
+                        <option key={addr.id} value={addr.id}>
+                          {addr.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 )}
 
                 <div className="grid md:grid-cols-2 gap-4">
-                  <TextField label="Full Name" value={form.name} onChange={e => handleChange('name', e.target.value)} />
-                  <TextField label="Phone Number" value={form.phone} onChange={e => handleChange('phone', e.target.value)} maxLength={10} />
-                  <TextField label="Email" value={form.email} onChange={e => handleChange('email', e.target.value)} />
-                  <TextField label="City" value={form.city} onChange={e => handleChange('city', e.target.value)} />
+                  <TextField
+                    label="Full Name"
+                    value={form.name}
+                    onChange={(e) => handleChange("name", e.target.value)}
+                  />
+                  <TextField
+                    label="Phone Number"
+                    value={form.phone}
+                    onChange={(e) => handleChange("phone", e.target.value)}
+                    maxLength={10}
+                  />
+                  <TextField
+                    label="Email"
+                    value={form.email}
+                    onChange={(e) => handleChange("email", e.target.value)}
+                  />
+                  <TextField
+                    label="City"
+                    value={form.city}
+                    onChange={(e) => handleChange("city", e.target.value)}
+                  />
                   <div className="md:col-span-2">
-                    <TextField label="Street Address" value={form.street} onChange={e => handleChange('street', e.target.value)} />
+                    <TextField
+                      label="Street Address"
+                      value={form.street}
+                      onChange={(e) => handleChange("street", e.target.value)}
+                    />
                   </div>
-                  <TextField label="Landmark (Optional)" value={form.landmark} onChange={e => handleChange('landmark', e.target.value)} />
-                  <TextField label="Pincode" value={form.pincode} onChange={e => handleChange('pincode', e.target.value)} maxLength={6} />
+                  <TextField
+                    label="Landmark (Optional)"
+                    value={form.landmark}
+                    onChange={(e) => handleChange("landmark", e.target.value)}
+                  />
+                  <TextField
+                    label="Pincode"
+                    value={form.pincode}
+                    onChange={(e) => handleChange("pincode", e.target.value)}
+                    maxLength={6}
+                  />
                 </div>
 
                 <Card variant="outlined" className="space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="flex items-center gap-2 font-semibold"><MapPinned size={18} /> Confirm Location</div>
-                    <Button variant="tonal" iconPrefix={LocateFixed} onClick={handleUseCurrentLocation} disabled={isResolvingLocation}>
-                      {isResolvingLocation ? "Locating..." : "Use Current Location"}
+                    <div className="flex items-center gap-2 font-semibold">
+                      <MapPinned size={18} /> Confirm Location
+                    </div>
+                    <Button
+                      variant="tonal"
+                      iconPrefix={LocateFixed}
+                      onClick={handleUseCurrentLocation}
+                      disabled={isResolvingLocation}
+                    >
+                      {isResolvingLocation
+                        ? "Locating..."
+                        : "Use Current Location"}
                     </Button>
                   </div>
                   <div className="h-64 rounded-sm overflow-hidden border border-outline-variant">
-                    <MapContainer center={deliveryLocation} zoom={15} style={{ height: '100%', width: '100%' }}>
+                    <MapContainer
+                      center={deliveryLocation}
+                      zoom={15}
+                      style={{ height: "100%", width: "100%" }}
+                    >
                       <MapRecenter center={deliveryLocation} />
                       <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                       <Marker position={deliveryLocation} icon={markerIcon} />
@@ -382,19 +457,25 @@ function Checkout() {
                   </div>
                 </Card>
 
-                <Card variant="filled" className="bg-primary/5 border border-primary/10">
+                <Card
+                  variant="filled"
+                  className="bg-primary/5 border border-primary/10"
+                >
                   <h4 className="text-sm font-bold flex items-center gap-2 mb-2">
                     <Info size={16} /> Address Quality Tips
                   </h4>
                   <ul className="text-xs space-y-1 text-on-surface-variant">
                     <li className="flex items-center gap-2">
-                      <Check size={12} className="text-primary" /> Street + landmark clearly mentioned
+                      <Check size={12} className="text-primary" /> Street +
+                      landmark clearly mentioned
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check size={12} className="text-primary" /> Pincode and city are accurate
+                      <Check size={12} className="text-primary" /> Pincode and
+                      city are accurate
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check size={12} className="text-primary" /> Floor/apartment details included
+                      <Check size={12} className="text-primary" />{" "}
+                      Floor/apartment details included
                     </li>
                   </ul>
                 </Card>
@@ -412,34 +493,40 @@ function Checkout() {
               isActive={activeStep === 2}
               isCompleted={completedSteps.includes(2)}
               onEdit={() => setActiveStep(2)}
-              summary={paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Payment'}
+              summary={
+                paymentMethod === "cod" ? "Cash on Delivery" : "Online Payment"
+              }
             >
               <div className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-4">
-                  <Card 
-                    variant={paymentMethod === 'cod' ? 'tonal' : 'outlined'} 
-                    className={`cursor-pointer border-2 transition-all ${paymentMethod === 'cod' ? 'border-primary' : 'border-outline-variant hover:border-primary/50'}`}
-                    onClick={() => setPaymentMethod('cod')}
+                  <Card
+                    variant={paymentMethod === "cod" ? "tonal" : "outlined"}
+                    className={`cursor-pointer border-2 transition-all ${paymentMethod === "cod" ? "border-primary" : "border-outline-variant hover:border-primary/50"}`}
+                    onClick={() => setPaymentMethod("cod")}
                   >
                     <div className="flex items-start gap-4">
                       <Truck className="mt-1" />
                       <div>
                         <h4 className="font-bold">Cash on Delivery</h4>
-                        <p className="text-sm text-on-surface-variant">Pay in cash when rider arrives</p>
+                        <p className="text-sm text-on-surface-variant">
+                          Pay in cash when rider arrives
+                        </p>
                       </div>
                     </div>
                   </Card>
 
-                  <Card 
-                    variant={paymentMethod === 'online' ? 'tonal' : 'outlined'} 
-                    className={`cursor-pointer border-2 transition-all ${paymentMethod === 'online' ? 'border-primary' : 'border-outline-variant hover:border-primary/50'}`}
-                    onClick={() => setPaymentMethod('online')}
+                  <Card
+                    variant={paymentMethod === "online" ? "tonal" : "outlined"}
+                    className={`cursor-pointer border-2 transition-all ${paymentMethod === "online" ? "border-primary" : "border-outline-variant hover:border-primary/50"}`}
+                    onClick={() => setPaymentMethod("online")}
                   >
                     <div className="flex items-start gap-4">
                       <CreditCard className="mt-1" />
                       <div>
                         <h4 className="font-bold">Online Payment</h4>
-                        <p className="text-sm text-on-surface-variant">UPI, Credit/Debit Cards</p>
+                        <p className="text-sm text-on-surface-variant">
+                          UPI, Credit/Debit Cards
+                        </p>
                       </div>
                     </div>
                   </Card>
@@ -452,7 +539,9 @@ function Checkout() {
                     </div>
                     <div>
                       <p className="text-sm font-bold">Secure SSL Encryption</p>
-                      <p className="text-xs text-on-surface-variant">PCI-aligned secure handling</p>
+                      <p className="text-xs text-on-surface-variant">
+                        PCI-aligned secure handling
+                      </p>
                     </div>
                   </div>
                   <div className="flex gap-2">
@@ -462,9 +551,13 @@ function Checkout() {
                 </div>
 
                 <div className="flex justify-end gap-3">
-                  <Button variant="text" onClick={() => setActiveStep(1)}>Back</Button>
+                  <Button variant="text" onClick={() => setActiveStep(1)}>
+                    Back
+                  </Button>
                   <Button onClick={nextStep}>
-                    {paymentMethod === 'online' ? 'Initialize Payment' : 'Select Payment'}
+                    {paymentMethod === "online"
+                      ? "Initialize Payment"
+                      : "Select Payment"}
                   </Button>
                 </div>
               </div>
@@ -472,38 +565,54 @@ function Checkout() {
 
             {/* Step 3: Final Review & Payment */}
             <StepPanel
-              title={paymentMethod === 'online' ? "Secure Payment" : "Final Review"}
+              title={
+                paymentMethod === "online" ? "Secure Payment" : "Final Review"
+              }
               stepNumber={3}
               isActive={activeStep === 3}
               isCompleted={completedSteps.includes(3)}
               onEdit={() => setActiveStep(3)}
             >
               <div className="space-y-6">
-                {paymentMethod === 'online' ? (
+                {paymentMethod === "online" ? (
                   clientSecret ? (
                     <Elements stripe={stripePromise} options={{ clientSecret }}>
-                      <StripePaymentForm 
-                        total={finalTotal} 
-                        onPaymentSuccess={(paymentIntent) => placeOrder(paymentIntent)} 
+                      <StripePaymentForm
+                        total={finalTotal}
+                        onPaymentSuccess={(paymentIntent) =>
+                          placeOrder(paymentIntent)
+                        }
                       />
                     </Elements>
                   ) : (
                     <div className="flex flex-col items-center justify-center p-12 space-y-4">
                       <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                      <p className="text-on-surface-variant font-medium">Securing payment session...</p>
+                      <p className="text-on-surface-variant font-medium">
+                        Securing payment session...
+                      </p>
                     </div>
                   )
                 ) : (
                   <>
                     <Card variant="filled" className="bg-surface-container/50">
                       <h4 className="font-bold mb-2">Order Review</h4>
-                      <p className="text-sm text-on-surface-variant">By clicking "Place Order", you agree to our terms of service and delivery policy.</p>
+                      <p className="text-sm text-on-surface-variant">
+                        By clicking "Place Order", you agree to our terms of
+                        service and delivery policy.
+                      </p>
                     </Card>
-                    
+
                     <div className="flex justify-end gap-3">
-                      <Button variant="text" onClick={() => setActiveStep(2)}>Back</Button>
-                      <Button onClick={() => placeOrder()} disabled={processing}>
-                        {processing ? "Confirming..." : `Place Order • ₹${finalTotal}`}
+                      <Button variant="text" onClick={() => setActiveStep(2)}>
+                        Back
+                      </Button>
+                      <Button
+                        onClick={() => placeOrder()}
+                        disabled={processing}
+                      >
+                        {processing
+                          ? "Confirming..."
+                          : `Place Order • ₹${finalTotal}`}
                       </Button>
                     </div>
                   </>
@@ -518,13 +627,20 @@ function Checkout() {
               <h2 className="text-xl font-bold flex items-center gap-2 mb-6">
                 <ShoppingBag size={22} /> Order Summary
               </h2>
-              
+
               <div className="max-h-[300px] overflow-y-auto space-y-4 mb-6 pr-2">
-                {cartItems.map(item => (
-                  <div key={item.id} className="flex justify-between items-start gap-4 text-sm">
+                {cartItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex justify-between items-start gap-4 text-sm"
+                  >
                     <div className="flex-1">
-                      <p className="font-semibold text-on-surface">{item.name}</p>
-                      <p className="text-xs text-on-surface-variant">Qty: {item.quantity}</p>
+                      <p className="font-semibold text-on-surface">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-on-surface-variant">
+                        Qty: {item.quantity}
+                      </p>
                     </div>
                     <p className="font-medium">₹{item.price * item.quantity}</p>
                   </div>
@@ -551,25 +667,31 @@ function Checkout() {
               </div>
 
               {activeStep < 3 && (
-                <Button 
-                  className="w-full mt-8" 
-                  onClick={activeStep === 1 ? nextStep : activeStep === 2 ? nextStep : undefined}
+                <Button
+                  className="w-full mt-8"
+                  onClick={
+                    activeStep === 1
+                      ? nextStep
+                      : activeStep === 2
+                        ? nextStep
+                        : undefined
+                  }
                 >
                   Continue to {activeStep === 1 ? "Payment" : "Review"}
                 </Button>
               )}
-              
-              {activeStep === 3 && paymentMethod !== 'online' && (
-                <Button 
-                  className="w-full mt-8" 
+
+              {activeStep === 3 && paymentMethod !== "online" && (
+                <Button
+                  className="w-full mt-8"
                   onClick={() => placeOrder()}
                   disabled={processing}
                 >
                   {processing ? "Processing..." : `Pay ₹${finalTotal}`}
                 </Button>
               )}
-              
-              {activeStep === 3 && paymentMethod === 'online' && (
+
+              {activeStep === 3 && paymentMethod === "online" && (
                 <p className="text-center text-xs text-on-surface-variant mt-8">
                   Please complete the payment form on the left.
                 </p>
@@ -577,10 +699,11 @@ function Checkout() {
             </Card>
 
             <div className="text-center">
-              <p className="text-xs text-on-surface-variant">100% Safe and Secure Payments</p>
+              <p className="text-xs text-on-surface-variant">
+                100% Safe and Secure Payments
+              </p>
             </div>
           </aside>
-
         </div>
       </main>
       <Footer />
@@ -590,13 +713,19 @@ function Checkout() {
 
 // Leaflet Helpers
 function MapClickHandler({ onLocationPick }) {
-  useMapEvents({ click(e) { onLocationPick({ lat: e.latlng.lat, lng: e.latlng.lng }); } });
+  useMapEvents({
+    click(e) {
+      onLocationPick({ lat: e.latlng.lat, lng: e.latlng.lng });
+    },
+  });
   return null;
 }
 
 function MapRecenter({ center }) {
   const map = useMap();
-  useEffect(() => { map.setView(center, map.getZoom(), { animate: true }); }, [center, map]);
+  useEffect(() => {
+    map.setView(center, map.getZoom(), { animate: true });
+  }, [center, map]);
   return null;
 }
 

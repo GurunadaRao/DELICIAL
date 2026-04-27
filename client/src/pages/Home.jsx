@@ -1,20 +1,20 @@
 import { useState, useEffect, useMemo } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  ArrowRight, 
-  ChevronLeft, 
-  ChevronRight, 
-  Sparkles, 
-  Utensils, 
-  Clock, 
-  Package, 
-  PartyPopper, 
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  Utensils,
+  Clock,
+  Package,
+  PartyPopper,
   Star,
   ArrowUp,
   TrendingUp,
   MapPin,
-  CalendarCheck
+  CalendarCheck,
 } from "lucide-react";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
@@ -26,58 +26,64 @@ import Card from "../components/ui/Card";
 import IconButton from "../components/ui/IconButton";
 import Chip from "../components/ui/Chip";
 
+void motion;
+
 const testimonials = [
   {
     name: "Priya Sharma",
     text: "Pre-ordering was so easy! The food was delicious and the table was ready when we arrived.",
     image: "https://randomuser.me/api/portraits/women/44.jpg",
-    rating: 5
+    rating: 5,
   },
   {
     name: "Arjun Patel",
     text: "Loved the special dishes and the quick delivery. Will definitely order again!",
     image: "https://randomuser.me/api/portraits/men/46.jpg",
-    rating: 5
+    rating: 5,
   },
   {
     name: "Sneha Rao",
     text: "The takeaway service is super smooth. The staff is friendly and the ambiance is great!",
     image: "https://randomuser.me/api/portraits/women/47.jpg",
-    rating: 4
+    rating: 4,
   },
 ];
 
 const extensions = [
   {
     title: "Express Pickup",
-    description: "Schedule your pickup window and collect your order without waiting in line.",
+    description:
+      "Schedule your pickup window and collect your order without waiting in line.",
     icon: Package,
     cta: "Plan Pickup",
     link: "/menu",
-    color: "bg-blue-100 text-blue-700"
+    color: "bg-blue-100 text-blue-700",
   },
   {
     title: "Table Reservation+",
-    description: "Lock preferred seats, share guest notes, and receive priority-ready table alerts.",
+    description:
+      "Lock preferred seats, share guest notes, and receive priority-ready table alerts.",
     icon: CalendarCheck,
     cta: "Reserve Table",
     link: "/reservation",
-    color: "bg-purple-100 text-purple-700"
+    color: "bg-purple-100 text-purple-700",
   },
   {
     title: "Party Orders",
-    description: "Build event-size meal packs with coordinated delivery for gatherings.",
+    description:
+      "Build event-size meal packs with coordinated delivery for gatherings.",
     icon: PartyPopper,
     cta: "Start Party Order",
     link: "/payment",
-    color: "bg-orange-100 text-orange-700"
+    color: "bg-orange-100 text-orange-700",
   },
 ];
 
 const extensionShowcase = {
   title: "Smart Dining",
   subtitle: "Personalized support from order to table",
-  description: "Experience a seamless dining journey with our intelligent ordering system that adapts to your preferences and schedule.",
+  description:
+    "Experience a seamless dining journey with our intelligent ordering system that adapts to your preferences and schedule.",
   illustration: "/Lunch time-amico.svg",
   points: [
     "Custom preference-based meal suggestions",
@@ -129,7 +135,9 @@ function Home() {
   const nextDish = () => setCurrent((current + 1) % specialDishes.length);
 
   const categories = useMemo(() => {
-    return [...new Set(specialDishes.map((dish) => dish.category).filter(Boolean))].slice(0, 5);
+    return [
+      ...new Set(specialDishes.map((dish) => dish.category).filter(Boolean)),
+    ].slice(0, 5);
   }, [specialDishes]);
 
   return (
@@ -156,21 +164,22 @@ function Home() {
             </h1>
 
             <p className="text-on-surface-variant text-lg sm:text-xl max-w-2xl leading-relaxed">
-              Delicial merges chef-curated excellence with seamless digital service. 
-              Discover a world where every bite is a masterpiece and every order is effortless.
+              Delicial merges chef-curated excellence with seamless digital
+              service. Discover a world where every bite is a masterpiece and
+              every order is effortless.
             </p>
 
             <div className="flex flex-wrap gap-4 pt-4">
-              <Button 
-                size="large" 
+              <Button
+                size="large"
                 onClick={() => navigate("/menu")}
                 iconSuffix={ArrowRight}
                 className="px-8"
               >
                 Explore Menu
               </Button>
-              <Button 
-                variant="outlined" 
+              <Button
+                variant="outlined"
                 size="large"
                 onClick={() => navigate("/reservation")}
                 className="px-8"
@@ -181,10 +190,10 @@ function Home() {
 
             <div className="flex flex-wrap gap-2 pt-4">
               {categories.map((cat) => (
-                <Chip 
-                  key={cat} 
-                  label={cat} 
-                  variant="assist" 
+                <Chip
+                  key={cat}
+                  label={cat}
+                  variant="assist"
                   onClick={() => navigate(`/menu?category=${cat}`)}
                 />
               ))}
@@ -195,7 +204,7 @@ function Home() {
                 {[1, 2, 3, 4].map((i) => (
                   <img
                     key={i}
-                    src={`https://randomuser.me/api/portraits/thumb/${i % 2 === 0 ? 'men' : 'women'}/${20 + i}.jpg`}
+                    src={`https://randomuser.me/api/portraits/thumb/${i % 2 === 0 ? "men" : "women"}/${20 + i}.jpg`}
                     alt="User"
                     className="w-10 h-10 rounded-full border-2 border-surface"
                   />
@@ -222,7 +231,10 @@ function Home() {
             <div className="relative aspect-square sm:aspect-[4/5] rounded-[40px] overflow-hidden shadow-2xl group">
               {loading ? (
                 <div className="w-full h-full bg-surface-container-highest animate-pulse grid place-items-center">
-                  <Utensils size={48} className="text-on-surface-variant opacity-20" />
+                  <Utensils
+                    size={48}
+                    className="text-on-surface-variant opacity-20"
+                  />
                 </div>
               ) : (
                 <AnimatePresence mode="wait">
@@ -244,15 +256,19 @@ function Home() {
                       <div className="inline-block px-3 py-1 rounded-sm bg-primary/20 backdrop-blur-md border border-white/20 text-[10px] font-bold uppercase tracking-widest mb-3">
                         Featured Today
                       </div>
-                      <h3 className="text-3xl font-black mb-2">{specialDishes[current]?.name}</h3>
+                      <h3 className="text-3xl font-black mb-2">
+                        {specialDishes[current]?.name}
+                      </h3>
                       <p className="text-white/80 text-sm line-clamp-2 max-w-sm mb-6">
                         {specialDishes[current]?.description}
                       </p>
-                      <Button 
-                        variant="tonal" 
-                        size="small" 
+                      <Button
+                        variant="tonal"
+                        size="small"
                         className="bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-sm"
-                        onClick={() => navigate(`/product/${specialDishes[current]?._id}`)}
+                        onClick={() =>
+                          navigate(`/product/${specialDishes[current]?._id}`)
+                        }
                       >
                         Order Now
                       </Button>
@@ -262,35 +278,35 @@ function Home() {
               )}
 
               <div className="absolute top-1/2 -translate-y-1/2 left-4 z-10">
-                <IconButton 
-                  icon={ChevronLeft} 
-                  variant="filled" 
+                <IconButton
+                  icon={ChevronLeft}
+                  variant="filled"
                   className="bg-black/20 hover:bg-black/40 text-white border-white/20"
-                  onClick={prevDish} 
+                  onClick={prevDish}
                 />
               </div>
               <div className="absolute top-1/2 -translate-y-1/2 right-4 z-10">
-                <IconButton 
-                  icon={ChevronRight} 
-                  variant="filled" 
+                <IconButton
+                  icon={ChevronRight}
+                  variant="filled"
                   className="bg-black/20 hover:bg-black/40 text-white border-white/20"
-                  onClick={nextDish} 
+                  onClick={nextDish}
                 />
               </div>
 
               <div className="absolute top-6 right-6 z-10">
-                 <div className="flex flex-col gap-2">
-                    {specialDishes.slice(0, 4).map((_, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => setCurrent(idx)}
-                        className={`w-1 transition-all duration-300 ${idx === current ? 'h-8 bg-primary' : 'h-4 bg-white/40'}`}
-                      />
-                    ))}
-                 </div>
+                <div className="flex flex-col gap-2">
+                  {specialDishes.slice(0, 4).map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setCurrent(idx)}
+                      className={`w-1 transition-all duration-300 ${idx === current ? "h-8 bg-primary" : "h-4 bg-white/40"}`}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
-            
+
             {/* Floating Badge */}
             <motion.div
               animate={{ y: [0, -10, 0] }}
@@ -301,8 +317,12 @@ function Home() {
                 <TrendingUp size={24} />
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Hot Sale</p>
-                <p className="text-sm font-black text-on-surface">+120 Sold Today</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+                  Hot Sale
+                </p>
+                <p className="text-sm font-black text-on-surface">
+                  +120 Sold Today
+                </p>
               </div>
             </motion.div>
           </motion.div>
@@ -314,9 +334,12 @@ function Home() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
             <div className="max-w-2xl">
-              <h2 className="text-xs font-bold uppercase tracking-[0.3em] text-primary mb-4">Our Services</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.3em] text-primary mb-4">
+                Our Services
+              </h2>
               <h3 className="text-4xl sm:text-5xl font-black text-on-surface leading-tight">
-                Designed for the <br /> <span className="italic text-primary">Modern Lifestyle</span>
+                Designed for the <br />{" "}
+                <span className="italic text-primary">Modern Lifestyle</span>
               </h3>
             </div>
             <Button variant="outlined" onClick={() => navigate("/menu")}>
@@ -325,21 +348,25 @@ function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {extensions.map((item, idx) => (
-              <Card 
-                key={item.title} 
-                variant="elevated" 
+            {extensions.map((item) => (
+              <Card
+                key={item.title}
+                variant="elevated"
                 className="p-8 group hover:scale-[1.02] transition-all duration-300"
               >
-                <div className={`w-14 h-14 rounded-2xl ${item.color} grid place-items-center mb-6 shadow-sm`}>
+                <div
+                  className={`w-14 h-14 rounded-2xl ${item.color} grid place-items-center mb-6 shadow-sm`}
+                >
                   <item.icon size={28} />
                 </div>
-                <h4 className="text-2xl font-black text-on-surface mb-3">{item.title}</h4>
+                <h4 className="text-2xl font-black text-on-surface mb-3">
+                  {item.title}
+                </h4>
                 <p className="text-on-surface-variant leading-relaxed mb-8">
                   {item.description}
                 </p>
-                <Button 
-                  variant="tonal" 
+                <Button
+                  variant="tonal"
                   className="w-full group-hover:bg-primary group-hover:text-white transition-colors"
                   onClick={() => navigate(item.link)}
                 >
@@ -354,7 +381,10 @@ function Home() {
       {/* Feature Showcase */}
       <section className="py-24 px-4 sm:px-6">
         <div className="mx-auto max-w-7xl">
-          <Card variant="outlined" className="overflow-hidden border-outline-variant bg-surface-container-low">
+          <Card
+            variant="outlined"
+            className="overflow-hidden border-outline-variant bg-surface-container-low"
+          >
             <div className="grid lg:grid-cols-2 items-center">
               <div className="p-8 sm:p-16 space-y-8">
                 <div>
@@ -368,14 +398,14 @@ function Home() {
                     {extensionShowcase.subtitle}
                   </p>
                 </div>
-                
+
                 <p className="text-on-surface-variant text-lg leading-relaxed">
                   {extensionShowcase.description}
                 </p>
 
                 <div className="space-y-4">
                   {extensionShowcase.points.map((point, i) => (
-                    <motion.div 
+                    <motion.div
                       key={i}
                       initial={{ opacity: 0, x: -10 }}
                       whileInView={{ opacity: 1, x: 0 }}
@@ -395,7 +425,11 @@ function Home() {
                   <Button size="large" onClick={() => navigate("/menu")}>
                     Try It Now
                   </Button>
-                  <Button variant="text" iconSuffix={ArrowRight} onClick={() => navigate("/contact")}>
+                  <Button
+                    variant="text"
+                    iconSuffix={ArrowRight}
+                    onClick={() => navigate("/contact")}
+                  >
                     Learn More
                   </Button>
                 </div>
@@ -408,7 +442,11 @@ function Home() {
                   alt="Illustration"
                   className="relative z-10 max-w-sm w-full drop-shadow-2xl"
                   animate={{ y: [0, -20, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                  transition={{
+                    duration: 4,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
                 />
               </div>
             </div>
@@ -420,12 +458,16 @@ function Home() {
       <section className="py-24 px-4 sm:px-6 bg-surface-container-low">
         <div className="mx-auto max-w-7xl">
           <div className="text-center space-y-4 mb-16">
-            <h2 className="text-xs font-bold uppercase tracking-[0.4em] text-primary">Voices of Delight</h2>
-            <h3 className="text-4xl sm:text-5xl font-black text-on-surface">Trusted by Foodies</h3>
+            <h2 className="text-xs font-bold uppercase tracking-[0.4em] text-primary">
+              Voices of Delight
+            </h2>
+            <h3 className="text-4xl sm:text-5xl font-black text-on-surface">
+              Trusted by Foodies
+            </h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {testimonials.map((t, idx) => (
+            {testimonials.map((t) => (
               <Card key={t.name} variant="outlined" className="p-8 bg-surface">
                 <div className="flex gap-1 mb-6 text-primary">
                   {[...Array(t.rating)].map((_, i) => (
@@ -465,23 +507,27 @@ function Home() {
                   <Clock size={14} /> Open Now
                 </div>
                 <h2 className="text-4xl sm:text-6xl font-black text-white leading-tight">
-                  Ready for a <br /> <span className="text-secondary-container italic">Taste Adventure?</span>
+                  Ready for a <br />{" "}
+                  <span className="text-secondary-container italic">
+                    Taste Adventure?
+                  </span>
                 </h2>
                 <p className="text-white/80 text-lg max-w-md">
-                  Join thousands of satisfied diners. Your favorite flavors are just a few taps away.
+                  Join thousands of satisfied diners. Your favorite flavors are
+                  just a few taps away.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row md:justify-end gap-4">
-                <Button 
-                  size="large" 
+                <Button
+                  size="large"
                   className="bg-white text-primary hover:bg-surface-container-highest px-10 h-16 text-lg"
                   onClick={() => navigate("/menu")}
                 >
                   Order Now
                 </Button>
-                <Button 
-                  variant="outlined" 
-                  size="large" 
+                <Button
+                  variant="outlined"
+                  size="large"
                   className="border-white/40 text-white hover:bg-white/10 px-10 h-16 text-lg"
                   onClick={() => navigate("/reservation")}
                 >
@@ -489,16 +535,22 @@ function Home() {
                 </Button>
               </div>
             </div>
-            
+
             {/* Decorative background circles */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-secondary-container/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl" />
           </div>
-          
+
           <div className="mt-12 flex flex-wrap justify-center items-center gap-x-12 gap-y-6 opacity-40 grayscale">
-             <div className="flex items-center gap-2 font-black tracking-tighter text-2xl"><Utensils /> DELICIAL</div>
-             <div className="flex items-center gap-2 font-black tracking-tighter text-2xl"><MapPin /> LOCAL FOOD</div>
-             <div className="flex items-center gap-2 font-black tracking-tighter text-2xl"><TrendingUp /> TOP RATED</div>
+            <div className="flex items-center gap-2 font-black tracking-tighter text-2xl">
+              <Utensils /> DELICIAL
+            </div>
+            <div className="flex items-center gap-2 font-black tracking-tighter text-2xl">
+              <MapPin /> LOCAL FOOD
+            </div>
+            <div className="flex items-center gap-2 font-black tracking-tighter text-2xl">
+              <TrendingUp /> TOP RATED
+            </div>
           </div>
         </div>
       </section>
@@ -507,9 +559,9 @@ function Home() {
 
       {showTopBtn && (
         <div className="fixed bottom-8 right-8 z-50">
-          <IconButton 
-            icon={ArrowUp} 
-            variant="filled" 
+          <IconButton
+            icon={ArrowUp}
+            variant="filled"
             size="large"
             className="shadow-2xl hover:-translate-y-1 transition-transform"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -521,4 +573,3 @@ function Home() {
 }
 
 export default Home;
-

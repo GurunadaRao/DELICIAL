@@ -1,10 +1,5 @@
 import { useMemo } from "react";
-import {
-  BarChart3,
-  Package,
-  IndianRupee,
-  ShoppingBag,
-} from "lucide-react";
+import { BarChart3, Package, IndianRupee, ShoppingBag } from "lucide-react";
 import { productsData } from "../data/products";
 
 function AdminDashboard() {
@@ -108,6 +103,8 @@ function AdminDashboard() {
 }
 
 function StatCard({ title, value, icon: Icon }) {
+  void Icon;
+
   return (
     <article className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
       <div className="inline-flex rounded-lg bg-red-50 p-2 text-red-600">

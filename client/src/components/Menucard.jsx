@@ -1,7 +1,15 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ShoppingBag, Eye, Heart, Leaf, Flame, Snowflake, Candy } from "lucide-react";
+import {
+  ShoppingBag,
+  Eye,
+  Heart,
+  Leaf,
+  Flame,
+  Snowflake,
+  Candy,
+} from "lucide-react";
 import { toast } from "react-hot-toast";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
@@ -12,6 +20,8 @@ import Card from "./ui/Card";
 import Button from "./ui/Button";
 import IconButton from "./ui/IconButton";
 import Chip from "./ui/Chip";
+
+void motion;
 
 const isMongoObjectId = (value) =>
   typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
@@ -84,8 +94,8 @@ const MenuCard = ({
   };
 
   return (
-    <Card 
-      variant="elevated" 
+    <Card
+      variant="elevated"
       className="group h-full flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2"
       onClick={() => navigate(`/product/${id || "1"}`)}
     >
@@ -98,7 +108,7 @@ const MenuCard = ({
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60" />
-        
+
         {/* Price Badge */}
         <div className="absolute left-3 top-3 rounded-sm bg-surface/90 px-3 py-1.5 text-sm font-black text-on-surface shadow-1 backdrop-blur-md">
           ₹{price}
@@ -107,12 +117,18 @@ const MenuCard = ({
         {/* Tags Overlay */}
         <div className="absolute top-3 right-3 flex flex-col gap-2">
           {isVeg && (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-emerald-600 shadow-1 backdrop-blur-md" title="Vegetarian">
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-emerald-600 shadow-1 backdrop-blur-md"
+              title="Vegetarian"
+            >
               <Leaf size={16} fill="currentColor" />
             </div>
           )}
           {isSpicy && (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-red-600 shadow-1 backdrop-blur-md" title="Spicy">
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-red-600 shadow-1 backdrop-blur-md"
+              title="Spicy"
+            >
               <Flame size={16} fill="currentColor" />
             </div>
           )}
@@ -141,7 +157,7 @@ const MenuCard = ({
 
         {/* Action Row */}
         <div className="mt-auto flex items-center gap-2">
-          <Button 
+          <Button
             onClick={handleAddToCart}
             variant="filled"
             iconPrefix={ShoppingBag}
@@ -149,18 +165,18 @@ const MenuCard = ({
           >
             Add
           </Button>
-          <IconButton 
-            icon={Eye} 
-            variant="tonal" 
+          <IconButton
+            icon={Eye}
+            variant="tonal"
             onClick={(e) => {
               e.stopPropagation();
               navigate(`/product/${id || "1"}`);
             }}
             title="View Details"
           />
-          <IconButton 
-            icon={Heart} 
-            variant="outlined" 
+          <IconButton
+            icon={Heart}
+            variant="outlined"
             onClick={(e) => e.stopPropagation()}
             title="Wishlist"
           />

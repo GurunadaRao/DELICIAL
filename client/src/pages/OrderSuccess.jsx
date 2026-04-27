@@ -6,6 +6,8 @@ import { getJSON } from "../utils/storage";
 import StorysetIllustration from "../components/StorysetIllustration";
 import { storysetIllustrations } from "../data/storysetIllustrations";
 
+void motion;
+
 function OrderSuccess() {
   const location = useLocation();
   const navigate = useNavigate();

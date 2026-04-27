@@ -21,6 +21,8 @@ import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import Card from "../components/ui/Card";
 
+void motion;
+
 const carouselImages = [
   {
     url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC_HNtzab6ojgN54e2XDDJ31nBF6n84Iulpg&s",
@@ -98,7 +100,9 @@ function Login() {
       setAuth(payload.accessToken, payload.user, payload.refreshToken || null);
       try {
         await syncGoogleUserToFirestore(user);
-      } catch {}
+      } catch {
+        // Ignore profile sync failures; auth already succeeded.
+      }
 
       toast.success("Welcome to Delicial!");
       navigate("/");

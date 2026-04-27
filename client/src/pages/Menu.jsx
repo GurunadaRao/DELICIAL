@@ -23,6 +23,8 @@ import Chip from "../components/ui/Chip";
 import IconButton from "../components/ui/IconButton";
 import Card from "../components/ui/Card";
 
+void motion;
+
 const Menu = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [vegOnly, setVegOnly] = useState(false);
@@ -97,7 +99,7 @@ const Menu = () => {
 
       window.scrollTo({
         top: offsetPosition,
-        behavior: "smooth"
+        behavior: "smooth",
       });
       setActiveCategory(category);
     }
@@ -113,7 +115,7 @@ const Menu = () => {
   return (
     <div className="min-h-screen bg-surface selection:bg-primary-container selection:text-on-primary-container">
       <Navbar />
-      
+
       {/* M3 Hero Section */}
       <section className="bg-surface-container pt-28 pb-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -128,18 +130,33 @@ const Menu = () => {
                 <span className="text-primary italic">Every Palate</span>
               </h1>
               <p className="text-on-surface-variant text-base sm:text-lg">
-                Discover our chef-curated signature plates, blending seasonal ingredients with elevated techniques.
+                Discover our chef-curated signature plates, blending seasonal
+                ingredients with elevated techniques.
               </p>
             </div>
-            
+
             <div className="flex gap-4">
-              <Card className="flex-1 md:w-32 bg-surface text-center p-4" variant="outlined">
-                <p className="text-xs uppercase font-bold text-on-surface-variant opacity-70">Categories</p>
-                <p className="text-3xl font-black text-primary">{menuCategories.length}</p>
+              <Card
+                className="flex-1 md:w-32 bg-surface text-center p-4"
+                variant="outlined"
+              >
+                <p className="text-xs uppercase font-bold text-on-surface-variant opacity-70">
+                  Categories
+                </p>
+                <p className="text-3xl font-black text-primary">
+                  {menuCategories.length}
+                </p>
               </Card>
-              <Card className="flex-1 md:w-32 bg-surface text-center p-4" variant="outlined">
-                <p className="text-xs uppercase font-bold text-on-surface-variant opacity-70">Signature</p>
-                <p className="text-3xl font-black text-primary">{menuItems.length}</p>
+              <Card
+                className="flex-1 md:w-32 bg-surface text-center p-4"
+                variant="outlined"
+              >
+                <p className="text-xs uppercase font-bold text-on-surface-variant opacity-70">
+                  Signature
+                </p>
+                <p className="text-3xl font-black text-primary">
+                  {menuItems.length}
+                </p>
               </Card>
             </div>
           </div>
@@ -152,28 +169,28 @@ const Menu = () => {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col md:flex-row gap-4 items-center">
               <div className="w-full md:flex-1 relative group">
-                <TextField 
-                  label="Search for your favorite dishes..." 
-                  value={searchTerm} 
-                  onChange={e => setSearchTerm(e.target.value)}
+                <TextField
+                  label="Search for your favorite dishes..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                   icon={Search}
                   className="w-full"
                 />
                 {searchTerm && (
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20">
-                    <IconButton 
-                      icon={X} 
-                      variant="standard" 
-                      onClick={() => setSearchTerm("")} 
+                    <IconButton
+                      icon={X}
+                      variant="standard"
+                      onClick={() => setSearchTerm("")}
                       className="hover:bg-primary/10 text-primary"
                     />
                   </div>
                 )}
               </div>
-              
+
               <div className="flex gap-2 w-full sm:w-auto">
                 <div className="flex-1 sm:w-48 relative">
-                   <select
+                  <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
                     className="w-full h-14 rounded-sm border border-outline bg-surface px-4 text-sm font-semibold text-on-surface outline-none focus:border-primary transition-all appearance-none"
@@ -188,48 +205,61 @@ const Menu = () => {
                     <ArrowDownAZ size={18} />
                   </div>
                 </div>
-                <Button variant="tonal" iconPrefix={X} onClick={clearFilters} className="h-14 px-6">
+                <Button
+                  variant="tonal"
+                  iconPrefix={X}
+                  onClick={clearFilters}
+                  className="h-14 px-6"
+                >
                   Clear
                 </Button>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pb-2 overflow-x-auto scrollbar-hide">
-              <Chip 
-                label="Veg Only" 
-                icon={Leaf} 
-                selected={vegOnly} 
-                onClick={() => setVegOnly(!vegOnly)} 
+              <Chip
+                label="Veg Only"
+                icon={Leaf}
+                selected={vegOnly}
+                onClick={() => setVegOnly(!vegOnly)}
               />
-              <Chip 
-                label="Spicy" 
-                icon={Flame} 
-                selected={quickFilter === 'spicy'} 
-                onClick={() => setQuickFilter(prev => prev === 'spicy' ? 'all' : 'spicy')} 
+              <Chip
+                label="Spicy"
+                icon={Flame}
+                selected={quickFilter === "spicy"}
+                onClick={() =>
+                  setQuickFilter((prev) => (prev === "spicy" ? "all" : "spicy"))
+                }
               />
-              <Chip 
-                label="Cold" 
-                icon={Snowflake} 
-                selected={quickFilter === 'cold'} 
-                onClick={() => setQuickFilter(prev => prev === 'cold' ? 'all' : 'cold')} 
+              <Chip
+                label="Cold"
+                icon={Snowflake}
+                selected={quickFilter === "cold"}
+                onClick={() =>
+                  setQuickFilter((prev) => (prev === "cold" ? "all" : "cold"))
+                }
               />
-              <Chip 
-                label="Sweet" 
-                icon={Candy} 
-                selected={quickFilter === 'sweet'} 
-                onClick={() => setQuickFilter(prev => prev === 'sweet' ? 'all' : 'sweet')} 
+              <Chip
+                label="Sweet"
+                icon={Candy}
+                selected={quickFilter === "sweet"}
+                onClick={() =>
+                  setQuickFilter((prev) => (prev === "sweet" ? "all" : "sweet"))
+                }
               />
-              
+
               <div className="h-6 w-px bg-outline-variant mx-2 hidden sm:block" />
-              
-              {menuCategories.map(category => (
-                <Chip 
+
+              {menuCategories.map((category) => (
+                <Chip
                   key={category}
                   label={category}
                   selected={activeCategory === category}
                   onClick={() => jumpToCategory(category)}
                   variant="assist"
-                  className={activeCategory === category ? 'ring-2 ring-primary' : ''}
+                  className={
+                    activeCategory === category ? "ring-2 ring-primary" : ""
+                  }
                 />
               ))}
             </div>
@@ -241,21 +271,40 @@ const Menu = () => {
       <main className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
-             <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-             <p className="text-on-surface-variant font-medium">Preparing our signature menu...</p>
+            <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-on-surface-variant font-medium">
+              Preparing our signature menu...
+            </p>
           </div>
         ) : error ? (
-          <Card variant="filled" className="bg-red-50 border border-red-200 p-8 text-center">
-            <h3 className="text-xl font-bold text-red-700 mb-2">Oops! Something went wrong</h3>
+          <Card
+            variant="filled"
+            className="bg-red-50 border border-red-200 p-8 text-center"
+          >
+            <h3 className="text-xl font-bold text-red-700 mb-2">
+              Oops! Something went wrong
+            </h3>
             <p className="text-red-600 mb-6">{error}</p>
-            <Button variant="filled" onClick={() => window.location.reload()}>Try Again</Button>
+            <Button variant="filled" onClick={() => window.location.reload()}>
+              Try Again
+            </Button>
           </Card>
         ) : filteredAndSortedItems.length === 0 ? (
           <Card variant="tonal" className="p-12 text-center max-w-lg mx-auto">
-             <Search size={48} className="mx-auto text-on-surface-variant opacity-30 mb-4" />
-             <h3 className="text-xl font-bold text-on-surface mb-2">No matching dishes</h3>
-             <p className="text-on-surface-variant mb-6">We couldn't find anything matching your current filters. Try adjusting your search or preferences.</p>
-             <Button variant="filled" onClick={clearFilters}>Reset Filters</Button>
+            <Search
+              size={48}
+              className="mx-auto text-on-surface-variant opacity-30 mb-4"
+            />
+            <h3 className="text-xl font-bold text-on-surface mb-2">
+              No matching dishes
+            </h3>
+            <p className="text-on-surface-variant mb-6">
+              We couldn't find anything matching your current filters. Try
+              adjusting your search or preferences.
+            </p>
+            <Button variant="filled" onClick={clearFilters}>
+              Reset Filters
+            </Button>
           </Card>
         ) : (
           <div className="grid lg:grid-cols-[240px_1fr] gap-10">
@@ -267,7 +316,7 @@ const Menu = () => {
                     Categories
                   </h3>
                   <nav className="space-y-1">
-                    {menuCategories.map(category => (
+                    {menuCategories.map((category) => (
                       <button
                         key={`rail-${category}`}
                         onClick={() => jumpToCategory(category)}
@@ -278,20 +327,26 @@ const Menu = () => {
                         }`}
                       >
                         <span className="relative z-10">{category}</span>
-                        <span className={`text-xs font-bold opacity-60 ${activeCategory === category ? 'text-on-primary-container' : 'text-on-surface-variant'}`}>
+                        <span
+                          className={`text-xs font-bold opacity-60 ${activeCategory === category ? "text-on-primary-container" : "text-on-surface-variant"}`}
+                        >
                           {groupedItems[category]?.length || 0}
                         </span>
                       </button>
                     ))}
                   </nav>
                 </div>
-                
-                <Card variant="outlined" className="p-4 bg-primary/5 border-primary/20">
+
+                <Card
+                  variant="outlined"
+                  className="p-4 bg-primary/5 border-primary/20"
+                >
                   <h4 className="text-xs font-bold uppercase tracking-wider text-primary mb-2 flex items-center gap-2">
                     <Filter size={14} /> Smart Tips
                   </h4>
                   <p className="text-xs text-on-surface-variant leading-relaxed">
-                    Try the <strong>Veg Only</strong> filter for 100% plant-based signature dishes.
+                    Try the <strong>Veg Only</strong> filter for 100%
+                    plant-based signature dishes.
                   </p>
                 </Card>
               </div>
@@ -299,14 +354,16 @@ const Menu = () => {
 
             {/* Dishes Grid */}
             <div className="space-y-16">
-              {menuCategories.map(category => (
-                <section 
-                  key={category} 
+              {menuCategories.map((category) => (
+                <section
+                  key={category}
                   id={`menu-category-${category}`}
                   className="scroll-mt-60"
                 >
                   <div className="flex items-center gap-4 mb-8">
-                    <h2 className="text-3xl font-black text-on-surface">{category}</h2>
+                    <h2 className="text-3xl font-black text-on-surface">
+                      {category}
+                    </h2>
                     <div className="h-px flex-1 bg-outline-variant" />
                     <span className="text-sm font-bold text-on-surface-variant opacity-60">
                       {groupedItems[category]?.length} items
@@ -338,14 +395,21 @@ const Menu = () => {
       {/* Footer CTA */}
       <section className="bg-surface-container-highest py-16 text-center border-t border-outline-variant mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary mb-3">Limited Time Offer</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary mb-3">
+            Limited Time Offer
+          </p>
           <h2 className="text-3xl sm:text-4xl font-black text-on-surface mb-4">
             Enjoy 20% off your first order
           </h2>
           <p className="text-on-surface-variant max-w-lg mx-auto mb-8">
-            Experience the Delicial signature menu at a special price. Use code <strong>DELICIAL20</strong> during checkout.
+            Experience the Delicial signature menu at a special price. Use code{" "}
+            <strong>DELICIAL20</strong> during checkout.
           </p>
-          <Button variant="filled" className="px-10 h-14" onClick={() => jumpToCategory(menuCategories[0])}>
+          <Button
+            variant="filled"
+            className="px-10 h-14"
+            onClick={() => jumpToCategory(menuCategories[0])}
+          >
             Browse Menu
           </Button>
         </div>

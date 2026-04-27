@@ -28,6 +28,8 @@ import { useAuthStore } from "../store/authStore";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
 
+void motion;
+
 const defaultAvatar =
   "https://cdn.pixabay.com/photo/2021/11/24/05/19/user-6820232_1280.png";
 
@@ -695,6 +697,8 @@ function Profile() {
 }
 
 function SectionButton({ active, onClick, icon: Icon, label }) {
+  void Icon;
+
   return (
     <button
       onClick={onClick}
@@ -711,6 +715,8 @@ function SectionButton({ active, onClick, icon: Icon, label }) {
 }
 
 function StatCard({ icon: Icon, label, value }) {
+  void Icon;
+
   return (
     <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3">
       <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-stone-200 text-stone-700">
@@ -723,6 +729,8 @@ function StatCard({ icon: Icon, label, value }) {
 }
 
 function InfoCard({ icon: Icon, title, text }) {
+  void Icon;
+
   return (
     <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
       <div className="inline-flex items-center gap-2 text-stone-900 font-semibold">
@@ -744,6 +752,8 @@ function Field({
   inputMode,
   maxLength,
 }) {
+  void Icon;
+
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium text-stone-700">

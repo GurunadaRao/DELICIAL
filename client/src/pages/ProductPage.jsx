@@ -10,6 +10,8 @@ import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
 import { useAuthStore } from "../store/authStore";
 
+void motion;
+
 const isMongoObjectId = (value) =>
   typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
 
