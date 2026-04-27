@@ -15,7 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
 import { setAuth } from "../utils/auth";
-import { firebaseAuth, googleAuthProvider } from "../firebase";
+import { firebaseAuth, googleAuthProvider } from "../utils/firebaseClient";
 import { syncGoogleUserToFirestore } from "../utils/firebaseUserSync";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
