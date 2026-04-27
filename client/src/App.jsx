@@ -19,7 +19,6 @@ import OrderSuccess from "./pages/OrderSuccess";
 import ProductPage from "./pages/ProductPage";
 import DropdownPage from "./pages/DropdownPage";
 import { dropdownRoutes } from "./pages/dropdownConfig";
-import ChatbotWidget from "./components/ChatbotWidget";
 import { validateSession } from "./utils/auth";
 import Profile from "./pages/Profile";
 import OurStory from "./pages/OurStory";
@@ -220,7 +219,6 @@ function App() {
         <Route path="/product/:id" element={<ProductPage />} />
         <Route path="*" element={<ErrorPage />} />
       </Routes>
-      <ChatbotWidget />
     </>
   );
 }

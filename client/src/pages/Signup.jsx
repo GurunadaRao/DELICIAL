@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
-import { ArrowRight, Sparkles, Mail, Lock, User, ShieldCheck, ChevronLeft } from "lucide-react";
+import {
+  ArrowRight,
+  Sparkles,
+  Mail,
+  Lock,
+  User,
+  ShieldCheck,
+  ChevronLeft,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { signInWithPopup } from "firebase/auth";
@@ -17,18 +25,18 @@ const carouselImages = [
   {
     url: "https://popmenucloud.com/cdn-cgi/image/width%3D1200%2Cheight%3D1200%2Cfit%3Dscale-down%2Cformat%3Dauto%2Cquality%3D60/pwxhmyfv/ff08ff76-82fc-4acd-b225-d03fb6b82b1f.jpg",
     title: "Culinary Artistry",
-    desc: "Join the community of fine dining enthusiasts."
+    desc: "Join the community of fine dining enthusiasts.",
   },
   {
     url: "https://www.budgetbytes.com/wp-content/uploads/2024/06/Grilled-Salmon-Overhead.jpg",
     title: "Personalized Picks",
-    desc: "Get recommendations based on your unique palate."
+    desc: "Get recommendations based on your unique palate.",
   },
   {
     url: "https://cdn.loveandlemons.com/wp-content/uploads/2020/06/IMG_25456.jpg",
     title: "Effortless Booking",
-    desc: "Reserve your favorite table in seconds."
-  }
+    desc: "Reserve your favorite table in seconds.",
+  },
 ];
 
 function Signup() {
@@ -97,9 +105,13 @@ function Signup() {
       const payload = response.data?.data;
 
       if (payload?.accessToken && payload?.user) {
-        setAuth(payload.accessToken, payload.user, payload.refreshToken || null);
+        setAuth(
+          payload.accessToken,
+          payload.user,
+          payload.refreshToken || null,
+        );
       }
-      
+
       toast.success("Google signup successful!");
       navigate("/");
     } catch (error) {
@@ -112,13 +124,19 @@ function Signup() {
   return (
     <div className="min-h-screen bg-surface-container flex items-center justify-center p-4 sm:p-6 md:p-8">
       <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-8 items-stretch">
-        
         {/* Left Side: Form */}
-        <div className="flex flex-col justify-center order-2 lg:order-1">
-          <Card variant="elevated" className="p-8 md:p-12 !rounded-[48px] shadow-2xl bg-surface border border-outline-variant">
+        <div className="order-2 flex h-full flex-col justify-center lg:order-1">
+          <Card
+            variant="elevated"
+            className="h-full p-8 md:p-12 !rounded-[48px] shadow-2xl bg-surface border border-outline-variant"
+          >
             <header className="mb-8">
-              <h2 className="text-4xl font-black text-on-surface tracking-tight">Create Account</h2>
-              <p className="text-on-surface-variant mt-2">Join Delicial for an exclusive dining journey.</p>
+              <h2 className="text-4xl font-black text-on-surface tracking-tight">
+                Create Account
+              </h2>
+              <p className="text-on-surface-variant mt-2">
+                Join Delicial for an exclusive dining journey.
+              </p>
             </header>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -162,9 +180,21 @@ function Signup() {
 
               <div className="p-4 bg-surface-container rounded-2xl border border-outline-variant">
                 <label className="flex items-start gap-3 cursor-pointer">
-                  <input type="checkbox" required className="mt-1 w-4 h-4 rounded border-outline text-primary focus:ring-primary" />
+                  <input
+                    type="checkbox"
+                    required
+                    className="mt-1 w-4 h-4 rounded border-outline text-primary focus:ring-primary"
+                  />
                   <span className="text-sm text-on-surface-variant leading-relaxed">
-                    I agree to the <span className="text-primary font-bold">Terms of Service</span> and <span className="text-primary font-bold">Privacy Policy</span>.
+                    I agree to the{" "}
+                    <span className="text-primary font-bold">
+                      Terms of Service
+                    </span>{" "}
+                    and{" "}
+                    <span className="text-primary font-bold">
+                      Privacy Policy
+                    </span>
+                    .
                   </span>
                 </label>
               </div>
@@ -184,7 +214,9 @@ function Signup() {
                 <div className="w-full border-t border-outline-variant"></div>
               </div>
               <div className="relative flex justify-center text-[10px] uppercase tracking-[0.2em] font-black">
-                <span className="bg-surface px-4 text-on-surface-variant">Social Authentication</span>
+                <span className="bg-surface px-4 text-on-surface-variant">
+                  Social Authentication
+                </span>
               </div>
             </div>
 
@@ -195,7 +227,11 @@ function Signup() {
               disabled={isGoogleLoading}
               className="w-full h-14 !rounded-2xl border-2 hover:bg-surface-container transition-all"
             >
-              <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5 mr-3" alt="Google" />
+              <img
+                src="https://www.svgrepo.com/show/475656/google-color.svg"
+                className="w-5 h-5 mr-3"
+                alt="Google"
+              />
               {isGoogleLoading ? "Connecting..." : "Continue with Google"}
             </Button>
 
@@ -214,9 +250,9 @@ function Signup() {
         </div>
 
         {/* Right Side: Visual Experience */}
-        <div className="hidden lg:flex flex-col justify-between p-8 bg-on-surface text-surface rounded-[48px] relative overflow-hidden shadow-2xl order-1 lg:order-2">
+        <div className="order-1 hidden h-full lg:flex flex-col justify-between p-8 bg-on-surface text-surface rounded-[48px] relative overflow-hidden shadow-2xl lg:order-2">
           <div className="absolute top-0 left-0 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -ml-48 -mt-48" />
-          
+
           <div className="relative z-10 space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-surface/10 rounded-full border border-surface/10 text-primary font-bold text-xs tracking-widest uppercase">
               <Sparkles size={16} />
@@ -248,8 +284,12 @@ function Signup() {
                   />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold">{carouselImages[currentImage].title}</h3>
-                  <p className="text-surface-variant/60">{carouselImages[currentImage].desc}</p>
+                  <h3 className="text-2xl font-bold">
+                    {carouselImages[currentImage].title}
+                  </h3>
+                  <p className="text-surface-variant/60">
+                    {carouselImages[currentImage].desc}
+                  </p>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -257,9 +297,9 @@ function Signup() {
 
           <div className="relative z-10 pt-8 flex gap-2 justify-end">
             {carouselImages.map((_, idx) => (
-              <div 
-                key={idx} 
-                className={`h-1.5 rounded-full transition-all duration-500 ${currentImage === idx ? "w-8 bg-primary" : "w-2 bg-surface/20"}`} 
+              <div
+                key={idx}
+                className={`h-1.5 rounded-full transition-all duration-500 ${currentImage === idx ? "w-8 bg-primary" : "w-2 bg-surface/20"}`}
               />
             ))}
           </div>

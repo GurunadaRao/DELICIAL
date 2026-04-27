@@ -18,5 +18,5 @@ export const env = {
   authUserCacheTtlSeconds: Number(
     process.env.AUTH_USER_CACHE_TTL_SECONDS || 300,
   ),
-  firebaseProjectId: process.env.FIREBASE_PROJECT_ID || "",
+  firebaseProjectId: String(process.env.FIREBASE_PROJECT_ID || "").trim(),
 };

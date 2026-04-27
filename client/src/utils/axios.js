@@ -2,6 +2,18 @@ import axios from "axios";
 import { clearAuth } from "./auth";
 import { useAuthStore } from "../store/authStore";
 
+let isRefreshingToken = false;
+let pendingRequests = [];
+
+const subscribeTokenRefresh = (callback) => {
+  pendingRequests.push(callback);
+};
+
+const resolvePendingRequests = (nextToken) => {
+  pendingRequests.forEach((callback) => callback(nextToken));
+  pendingRequests = [];
+};
+
 const normalizeApiBaseUrl = (rawBaseUrl) => {
   const sanitized = String(rawBaseUrl || "")
     .trim()
@@ -43,9 +55,49 @@ const instance = axios.create({
 const shouldBypassGlobalAuthRedirect = (requestUrl = "") => {
   const url = String(requestUrl || "");
 
-  return ["/auth/login", "/auth/signup", "/auth/google"].some((path) =>
-    url.includes(path),
+  return ["/auth/login", "/auth/signup", "/auth/google", "/auth/refresh"].some(
+    (path) => url.includes(path),
   );
+};
+
+const refreshAccessToken = async () => {
+  const refreshToken =
+    useAuthStore.getState().refreshToken ||
+    localStorage.getItem("refreshToken");
+
+  if (!refreshToken) {
+    throw new Error("Missing refresh token");
+  }
+
+  const response = await axios.post(
+    `${instance.defaults.baseURL}/auth/refresh`,
+    { refreshToken },
+    {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
+  );
+
+  const payload = response.data?.data;
+  if (!payload?.accessToken || !payload?.user) {
+    throw new Error("Invalid refresh response");
+  }
+
+  localStorage.setItem("token", payload.accessToken);
+  localStorage.setItem("user", JSON.stringify(payload.user));
+
+  if (payload.refreshToken) {
+    localStorage.setItem("refreshToken", payload.refreshToken);
+  }
+
+  useAuthStore.getState().setAuthData({
+    token: payload.accessToken,
+    user: payload.user,
+    refreshToken: payload.refreshToken || localStorage.getItem("refreshToken"),
+  });
+
+  return payload.accessToken;
 };
 
 // Request interceptor for debugging and adding auth token
@@ -82,14 +134,14 @@ instance.interceptors.response.use(
     });
     return response;
   },
-  (error) => {
+  async (error) => {
     console.error("Response error:", {
       status: error.response?.status,
       data: error.response?.data,
       message: error.message,
     });
 
-    // Handle 401 Unauthorized errors
+    // Handle 401 Unauthorized errors with one-time token refresh and retry.
     if (error.response?.status === 401) {
       const requestUrl = error.config?.url || "";
 
@@ -97,15 +149,57 @@ instance.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      console.log("Session expired, clearing local storage");
-      clearAuth();
+      const originalRequest = error.config;
 
-      // Redirect to login if not already there
-      if (
-        window.location.pathname !== "/login" &&
-        window.location.pathname !== "/signup"
-      ) {
-        window.location.href = "/login";
+      if (originalRequest?._retry) {
+        clearAuth();
+
+        if (
+          window.location.pathname !== "/login" &&
+          window.location.pathname !== "/signup"
+        ) {
+          window.location.href = "/login";
+        }
+
+        return Promise.reject(error);
+      }
+
+      if (isRefreshingToken) {
+        return new Promise((resolve, reject) => {
+          subscribeTokenRefresh((nextToken) => {
+            if (!nextToken) {
+              reject(error);
+              return;
+            }
+
+            originalRequest.headers.Authorization = `Bearer ${nextToken}`;
+            resolve(instance(originalRequest));
+          });
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshingToken = true;
+
+      try {
+        const nextToken = await refreshAccessToken();
+        resolvePendingRequests(nextToken);
+        originalRequest.headers.Authorization = `Bearer ${nextToken}`;
+        return instance(originalRequest);
+      } catch (refreshError) {
+        resolvePendingRequests(null);
+        clearAuth();
+
+        if (
+          window.location.pathname !== "/login" &&
+          window.location.pathname !== "/signup"
+        ) {
+          window.location.href = "/login";
+        }
+
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshingToken = false;
       }
     }
 

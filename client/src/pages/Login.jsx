@@ -2,7 +2,15 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link as RouterLink } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { signInWithPopup } from "firebase/auth";
-import { ArrowRight, Eye, EyeOff, Sparkles, Mail, Lock, ChevronRight } from "lucide-react";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Sparkles,
+  Mail,
+  Lock,
+  ChevronRight,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
@@ -17,18 +25,18 @@ const carouselImages = [
   {
     url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC_HNtzab6ojgN54e2XDDJ31nBF6n84Iulpg&s",
     title: "Signature Classics",
-    desc: "Experience the timeless flavors of Delicial."
+    desc: "Experience the timeless flavors of Delicial.",
   },
   {
     url: "https://popmenucloud.com/cdn-cgi/image/width%3D1200%2Cheight%3D1200%2Cfit%3Dscale-down%2Cformat%3Dauto%2Cquality%3D60/pwxhmyfv/ff08ff76-82fc-4acd-b225-d03fb6b82b1f.jpg",
     title: "Modern Plating",
-    desc: "Where art meets culinary precision."
+    desc: "Where art meets culinary precision.",
   },
   {
     url: "https://www.budgetbytes.com/wp-content/uploads/2024/06/Grilled-Salmon-Overhead.jpg",
     title: "Fresh Sourcing",
-    desc: "Farm to table, every single day."
-  }
+    desc: "Farm to table, every single day.",
+  },
 ];
 
 function Login() {
@@ -105,11 +113,10 @@ function Login() {
   return (
     <div className="min-h-screen bg-surface-container flex items-center justify-center p-4 sm:p-6 md:p-8">
       <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-8 items-stretch">
-        
         {/* Left Side: Visual Experience */}
-        <div className="hidden lg:flex flex-col justify-between p-8 bg-on-surface text-surface rounded-[48px] relative overflow-hidden shadow-2xl">
+        <div className="hidden h-full lg:flex flex-col justify-between p-8 bg-on-surface text-surface rounded-[48px] relative overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -mr-48 -mt-48" />
-          
+
           <div className="relative z-10 space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-surface/10 rounded-full border border-surface/10 text-primary font-bold text-xs tracking-widest uppercase">
               <Sparkles size={16} />
@@ -141,8 +148,12 @@ function Login() {
                   />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold">{carouselImages[currentImage].title}</h3>
-                  <p className="text-surface-variant/60">{carouselImages[currentImage].desc}</p>
+                  <h3 className="text-2xl font-bold">
+                    {carouselImages[currentImage].title}
+                  </h3>
+                  <p className="text-surface-variant/60">
+                    {carouselImages[currentImage].desc}
+                  </p>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -150,20 +161,27 @@ function Login() {
 
           <div className="relative z-10 pt-8 flex gap-2">
             {carouselImages.map((_, idx) => (
-              <div 
-                key={idx} 
-                className={`h-1.5 rounded-full transition-all duration-500 ${currentImage === idx ? "w-8 bg-primary" : "w-2 bg-surface/20"}`} 
+              <div
+                key={idx}
+                className={`h-1.5 rounded-full transition-all duration-500 ${currentImage === idx ? "w-8 bg-primary" : "w-2 bg-surface/20"}`}
               />
             ))}
           </div>
         </div>
 
         {/* Right Side: Form */}
-        <div className="flex flex-col justify-center">
-          <Card variant="elevated" className="p-8 md:p-12 !rounded-[48px] shadow-2xl bg-surface border border-outline-variant">
+        <div className="flex h-full flex-col justify-center">
+          <Card
+            variant="elevated"
+            className="h-full p-8 md:p-12 !rounded-[48px] shadow-2xl bg-surface border border-outline-variant"
+          >
             <header className="mb-10">
-              <h2 className="text-4xl font-black text-on-surface tracking-tight">Login</h2>
-              <p className="text-on-surface-variant mt-2">Access your personalized Delicial dashboard.</p>
+              <h2 className="text-4xl font-black text-on-surface tracking-tight">
+                Login
+              </h2>
+              <p className="text-on-surface-variant mt-2">
+                Access your personalized Delicial dashboard.
+              </p>
             </header>
 
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -176,7 +194,7 @@ function Login() {
                 onChange={handleChange}
                 required
               />
-              
+
               <div className="relative">
                 <TextField
                   label="Password"
@@ -197,7 +215,10 @@ function Login() {
               </div>
 
               <div className="flex justify-end pt-1">
-                <button type="button" className="text-sm font-bold text-primary hover:underline">
+                <button
+                  type="button"
+                  className="text-sm font-bold text-primary hover:underline"
+                >
                   Forgot Password?
                 </button>
               </div>
@@ -217,7 +238,9 @@ function Login() {
                 <div className="w-full border-t border-outline-variant"></div>
               </div>
               <div className="relative flex justify-center text-xs uppercase tracking-widest font-bold">
-                <span className="bg-surface px-4 text-on-surface-variant">Secure Identity Provider</span>
+                <span className="bg-surface px-4 text-on-surface-variant">
+                  Secure Identity Provider
+                </span>
               </div>
             </div>
 
@@ -228,8 +251,16 @@ function Login() {
               disabled={isGoogleLoading}
               className="w-full h-14 !rounded-2xl border-2 hover:bg-surface-container transition-all"
             >
-              <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-5 h-5 mr-3" alt="Google" />
-              {isGoogleLoading ? "Connecting..." : "Continue with Google"}
+              <span className="inline-flex items-center justify-center gap-3 whitespace-nowrap">
+                <img
+                  src="https://www.svgrepo.com/show/475656/google-color.svg"
+                  className="h-5 w-5 shrink-0"
+                  alt="Google"
+                />
+                <span>
+                  {isGoogleLoading ? "Connecting..." : "Continue with Google"}
+                </span>
+              </span>
             </Button>
 
             <footer className="mt-10 text-center">

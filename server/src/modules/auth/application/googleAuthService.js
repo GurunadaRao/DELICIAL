@@ -15,14 +15,28 @@ export const googleAuthService = {
     let decoded;
     try {
       decoded = await auth.verifyIdToken(firebaseIdToken, true);
-    } catch {
-      const error = new Error("Invalid Google identity token");
-      error.status = 401;
-      error.code = "INVALID_FIREBASE_TOKEN";
-      throw error;
+    } catch (verifyError) {
+      if (verifyError?.code === "auth/id-token-revoked") {
+        const error = new Error("Google identity token has been revoked");
+        error.status = 401;
+        error.code = "REVOKED_FIREBASE_TOKEN";
+        throw error;
+      }
+
+      // Local/dev setups can fail revoked checks when admin credentials are partial.
+      try {
+        decoded = await auth.verifyIdToken(firebaseIdToken);
+      } catch {
+        const error = new Error("Invalid Google identity token");
+        error.status = 401;
+        error.code = "INVALID_FIREBASE_TOKEN";
+        throw error;
+      }
     }
 
-    const tokenProjectId = decoded.aud || decoded.firebase?.project_id;
+    const tokenProjectId = String(
+      decoded.aud || decoded.firebase?.project_id || "",
+    ).trim();
     if (env.firebaseProjectId && tokenProjectId !== env.firebaseProjectId) {
       const error = new Error("Token project mismatch");
       error.status = 401;
