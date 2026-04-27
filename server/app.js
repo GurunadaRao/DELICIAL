@@ -31,6 +31,7 @@ const corsOptions = {
     process.env.NODE_ENV === "production"
       ? [
           "https://delcial-f.vercel.app",
+          "https://delicial.vercel.app",
           process.env.CLIENT_URL,
           "http://localhost:3000",
         ].filter(Boolean)
