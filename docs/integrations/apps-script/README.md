@@ -41,6 +41,8 @@ This folder contains separate Apps Script handlers for each form use-case.
 - `adminEmail`
 - `senderName`
 - `apiKey`
+- `sheetId`
+- `sheetName`
 - `timezone`
 
 5. Deploy as Web App:
@@ -76,6 +78,19 @@ Common example:
   "source": "Contact Page"
 }
 ```
+
+## Contact sheet layout
+
+The contact script appends each submission to the configured Google Sheet using these columns:
+
+1. Submitted At
+2. Request ID
+3. Name
+4. Email
+5. Phone
+6. Subject
+7. Message
+8. Source
 
 ## Reservation payload example
 

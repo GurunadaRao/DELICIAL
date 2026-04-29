@@ -12,8 +12,12 @@ const CONTACT_CONFIG = {
   adminEmail: "admin@delicial.com",
   senderName: "Delicial Support",
   apiKey: "REPLACE_WITH_STRONG_SHARED_SECRET",
+  sheetId: "1E4dloS1gptVE5zoWz7E_-lZIptcQSy5UAbpisv9_qTY",
+  sheetName: "Contact Submissions",
   timezone: "Asia/Kolkata",
 };
+
+const CONTACT_TEST_RECIPIENT = "gurunadharao571@gmail.com";
 
 function doPost(e) {
   try {
@@ -23,13 +27,15 @@ function doPost(e) {
     const data = normalizeContactPayload_(payload);
     validateContactPayload_(data);
 
+    const requestId = Utilities.getUuid();
+    storeContactSubmission_(data, requestId);
     sendContactAdminEmail_(data);
     sendContactAckEmail_(data);
 
     return jsonResponse_(200, {
       success: true,
       message: "Contact emails sent",
-      requestId: Utilities.getUuid(),
+      requestId: requestId,
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
@@ -41,6 +47,29 @@ function doPost(e) {
       timestamp: new Date().toISOString(),
     });
   }
+}
+
+function testContactMailer() {
+  const sample = {
+    name: "Gurunadharao",
+    email: CONTACT_TEST_RECIPIENT,
+    phone: "9876543210",
+    subject: "Test Contact Submission",
+    message: "This is a test submission for the Delicial contact mailer.",
+    source: "Apps Script Test",
+    submittedAt: new Date(),
+  };
+
+  const requestId = Utilities.getUuid();
+  storeContactSubmission_(sample, requestId);
+  sendContactAdminEmail_(sample);
+  sendContactAckEmail_(sample);
+
+  return {
+    success: true,
+    requestId: requestId,
+    testRecipient: CONTACT_TEST_RECIPIENT,
+  };
 }
 
 function normalizeContactPayload_(payload) {
@@ -55,6 +84,30 @@ function normalizeContactPayload_(payload) {
   };
 }
 
+function storeContactSubmission_(data, requestId) {
+  if (
+    !CONTACT_CONFIG.sheetId ||
+    CONTACT_CONFIG.sheetId.indexOf("REPLACE_WITH") === 0
+  ) {
+    throw new Error("sheetId is not configured in script");
+  }
+
+  const spreadsheet = SpreadsheetApp.openById(CONTACT_CONFIG.sheetId);
+  const sheet = getOrCreateSheet_(spreadsheet, CONTACT_CONFIG.sheetName);
+  ensureContactSheetHeader_(sheet);
+
+  sheet.appendRow([
+    formatDateTime_(data.submittedAt),
+    requestId,
+    data.name,
+    data.email,
+    data.phone || "",
+    data.subject,
+    data.message,
+    data.source,
+  ]);
+}
+
 function validateContactPayload_(data) {
   if (!data.name) throw new Error("name is required");
   if (!isEmail_(data.email)) throw new Error("valid email is required");
@@ -63,6 +116,21 @@ function validateContactPayload_(data) {
   if (data.phone && !/^\d{10}$/.test(data.phone)) {
     throw new Error("phone must be exactly 10 digits when provided");
   }
+}
+
+function ensureContactSheetHeader_(sheet) {
+  if (sheet.getLastRow() > 0) return;
+
+  sheet.appendRow([
+    "Submitted At",
+    "Request ID",
+    "Name",
+    "Email",
+    "Phone",
+    "Subject",
+    "Message",
+    "Source",
+  ]);
 }
 
 function sendContactAdminEmail_(data) {
@@ -199,4 +267,12 @@ function renderMailShell_(title, intro, rows, footerText) {
       </div>
     </div>
   </div>`;
+}
+
+function getOrCreateSheet_(spreadsheet, sheetName) {
+  let sheet = spreadsheet.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet(sheetName);
+  }
+  return sheet;
 }
