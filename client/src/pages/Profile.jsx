@@ -326,46 +326,58 @@ function Profile() {
   };
 
   return (
-    <div className="app-page-bg">
+    <div className="app-page-bg relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(circle_at_top_left,_rgba(220,38,38,0.12),_transparent_38%),radial-gradient(circle_at_top_right,_rgba(251,191,36,0.10),_transparent_32%)]" />
       <Navbar />
-      <main className="app-page-main">
+      <main className="app-page-main relative z-10">
         <div className="space-y-6">
           <motion.section
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="app-surface-card p-5 sm:p-6"
+            className="app-surface-card overflow-hidden border border-stone-200/80 bg-white/90 p-5 shadow-[0_24px_80px_rgba(17,24,39,0.08)] sm:p-6"
           >
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-4">
-                <img
-                  src={profile.photoURL}
-                  alt="Profile"
-                  className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border border-stone-200"
-                />
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="relative h-24 w-24 sm:h-28 sm:w-28 rounded-[32px] p-1 bg-gradient-to-br from-red-500 via-amber-400 to-red-200 shadow-lg">
+                  <img
+                    src={profile.photoURL}
+                    alt="Profile"
+                    className="h-full w-full rounded-[28px] object-cover border border-white/70"
+                  />
+                </div>
                 <div>
-                  <p className="text-xs uppercase tracking-wide text-stone-500">
+                  <p className="text-xs uppercase tracking-[0.28em] text-stone-500 font-semibold">
                     Account Overview
                   </p>
-                  <h1 className="text-2xl sm:text-3xl font-black text-stone-900">
+                  <h1 className="mt-1 text-3xl sm:text-4xl font-black text-stone-950 tracking-tight">
                     {profile.name || "Guest User"}
                   </h1>
-                  <p className="text-sm text-stone-500 mt-1">{profile.email}</p>
-                  <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-                    <CircleCheckBig size={14} />
-                    Profile Verified
+                  <p className="text-sm text-stone-600 mt-2 max-w-xl">
+                    Manage your profile details, track activity, and keep your
+                    saved data in one place.
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                      <CircleCheckBig size={14} />
+                      Profile Verified
+                    </div>
+                    <div className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-600">
+                      <Mail size={14} />
+                      {profile.email || "No email available"}
+                    </div>
                   </div>
                 </div>
               </div>
 
               <button
                 onClick={logout}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-3 text-white text-sm font-semibold hover:bg-black"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-stone-950 px-5 py-3 text-white text-sm font-semibold shadow-md transition hover:-translate-y-0.5 hover:bg-black hover:shadow-xl"
               >
                 <LogOut size={16} /> Logout
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
               <StatCard
                 icon={ShoppingBag}
                 label="Total Orders"
@@ -393,7 +405,7 @@ function Profile() {
             <motion.aside
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="app-surface-card p-4 lg:col-span-1 h-fit"
+              className="app-surface-card p-4 lg:col-span-1 h-fit border border-stone-200/80 bg-white/90 shadow-[0_16px_60px_rgba(17,24,39,0.06)] lg:sticky lg:top-28"
             >
               <p className="px-2 pb-2 text-xs uppercase tracking-wide text-stone-500 font-semibold">
                 Profile Sections
@@ -441,25 +453,30 @@ function Profile() {
             <motion.section
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="lg:col-span-3 app-surface-card p-5 sm:p-6"
+              className="lg:col-span-3 app-surface-card p-5 sm:p-6 border border-stone-200/80 bg-white/90 shadow-[0_16px_60px_rgba(17,24,39,0.06)]"
             >
               {activeSection === "profile" && (
                 <>
-                  <div className="flex items-center justify-between mb-5">
-                    <h2 className="text-2xl font-bold text-stone-900">
-                      Personal Information
-                    </h2>
+                  <div className="flex items-center justify-between gap-3 mb-5">
+                    <div>
+                      <h2 className="text-2xl font-black text-stone-950">
+                        Personal Information
+                      </h2>
+                      <p className="mt-1 text-sm text-stone-500">
+                        Keep your account details up to date.
+                      </p>
+                    </div>
                     {!editing ? (
                       <button
                         onClick={() => setEditing(true)}
-                        className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium hover:border-red-300 hover:text-red-600"
+                        className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                       >
                         Edit
                       </button>
                     ) : (
                       <button
                         onClick={saveProfile}
-                        className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-600 to-rose-500 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-xl"
                       >
                         <Save size={14} /> Save
                       </button>
@@ -509,7 +526,7 @@ function Profile() {
                           type="button"
                           onClick={handleSelectCurrentLocation}
                           disabled={isResolvingLocation}
-                          className="mb-3 inline-flex items-center gap-2 rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium hover:border-red-300 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="mb-3 inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <MapPin size={14} />
                           {isResolvingLocation
@@ -702,10 +719,10 @@ function SectionButton({ active, onClick, icon: Icon, label }) {
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center justify-start gap-2 rounded-xl px-3 py-2 text-sm font-medium transition ${
+      className={`inline-flex items-center justify-start gap-2 rounded-full px-4 py-3 text-sm font-semibold transition ${
         active
-          ? "bg-stone-900 text-white"
-          : "bg-stone-50 text-stone-700 hover:bg-stone-100"
+          ? "bg-gradient-to-r from-stone-950 to-stone-800 text-white shadow-md"
+          : "bg-stone-50 text-stone-700 hover:bg-stone-100 hover:text-stone-950"
       }`}
     >
       <Icon size={15} />
@@ -718,12 +735,12 @@ function StatCard({ icon: Icon, label, value }) {
   void Icon;
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3">
-      <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-stone-200 text-stone-700">
+    <div className="rounded-[28px] border border-stone-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-stone-950 text-white shadow-sm">
         <Icon size={15} />
       </div>
       <p className="mt-2 text-xs text-stone-500">{label}</p>
-      <p className="text-lg font-bold text-stone-900">{value}</p>
+      <p className="text-lg font-black text-stone-950">{value}</p>
     </div>
   );
 }
@@ -732,8 +749,8 @@ function InfoCard({ icon: Icon, title, text }) {
   void Icon;
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
-      <div className="inline-flex items-center gap-2 text-stone-900 font-semibold">
+    <div className="rounded-[24px] border border-stone-200 bg-stone-50/90 p-4">
+      <div className="inline-flex items-center gap-2 text-stone-950 font-semibold">
         <Icon size={16} />
         {title}
       </div>
@@ -756,11 +773,11 @@ function Field({
 
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-stone-700">
+      <span className="mb-1 block text-sm font-semibold text-stone-700">
         {label}
       </span>
-      <div className="flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-2">
-        <Icon size={16} className="text-stone-500" />
+      <div className="flex items-center gap-3 rounded-full border border-stone-300 bg-white px-4 py-3 shadow-sm transition focus-within:border-red-300 focus-within:ring-2 focus-within:ring-red-100">
+        <Icon size={16} className="text-stone-500 shrink-0" />
         <input
           type={type}
           value={value}
@@ -768,7 +785,7 @@ function Field({
           disabled={disabled}
           inputMode={inputMode}
           maxLength={maxLength}
-          className="w-full bg-transparent outline-none text-stone-900 disabled:text-stone-500"
+          className="w-full bg-transparent outline-none text-stone-900 placeholder:text-stone-400 disabled:text-stone-500"
         />
       </div>
     </label>

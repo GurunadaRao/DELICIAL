@@ -4,7 +4,6 @@ import {
   CircleUserRound,
   Menu,
   X,
-  Bell,
   ShoppingBag,
   UtensilsCrossed,
 } from "lucide-react";
@@ -40,10 +39,10 @@ function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 px-4 sm:px-8 py-4 ${scrolled ? "pt-2" : "pt-6"}`}
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 px-4 rounded-full sm:px-8 py-4 ${scrolled ? "pt-2" : "pt-6"}`}
     >
       <div
-        className={`mx-auto max-w-7xl rounded-[28px] border transition-all duration-500 ${
+        className={`mx-auto max-w-7xl rounded-2xl border transition-all duration-500 ${
           scrolled
             ? "bg-surface/80 backdrop-blur-2xl border-outline-variant shadow-lg"
             : "bg-surface/40 backdrop-blur-md border-white/20 shadow-sm"
@@ -88,19 +87,15 @@ function Navbar() {
             {isAuthenticated ? (
               <>
                 <NavLink
-                  to="/notifications"
-                  className="w-11 h-11 rounded-2xl border border-outline-variant hover:bg-surface-container transition flex items-center justify-center text-on-surface-variant relative"
-                >
-                  <Bell size={20} />
-                  <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full" />
-                </NavLink>
-                <NavLink
                   to="/profile"
-                  className="w-11 h-11 rounded-2xl border-2 border-primary/20 p-0.5 hover:border-primary transition overflow-hidden"
+                  className="group flex items-center gap-3 h-11 px-4 rounded-full border border-primary/20 bg-primary/5 text-primary transition-all hover:border-primary hover:bg-primary hover:text-on-primary hover:shadow-lg"
                 >
-                  <div className="w-full h-full bg-surface-container rounded-[10px] flex items-center justify-center text-primary">
-                    <CircleUserRound size={24} />
+                  <div className="w-8 h-8 rounded-full bg-current/10 flex items-center justify-center transition-colors group-hover:bg-white/20">
+                    <CircleUserRound size={18} />
                   </div>
+                  <span className="text-sm font-bold tracking-wide">
+                    Profile
+                  </span>
                 </NavLink>
               </>
             ) : (
@@ -161,22 +156,15 @@ function Navbar() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 rounded-full">
                   {isAuthenticated ? (
                     <>
                       <NavLink
                         to="/profile"
                         onClick={closeMenu}
-                        className="flex-1 flex items-center justify-center gap-3 h-14 rounded-2xl bg-secondary-container text-on-secondary-container font-bold"
+                        className="flex-1 flex items-center justify-center gap-3 h-14 rounded-full bg-secondary-container text-on-secondary-container font-bold border border-transparent transition-all hover:border-secondary-container/50 hover:shadow-md"
                       >
                         <CircleUserRound size={20} /> Profile
-                      </NavLink>
-                      <NavLink
-                        to="/notifications"
-                        onClick={closeMenu}
-                        className="w-14 h-14 rounded-2xl border border-outline-variant flex items-center justify-center text-on-surface-variant"
-                      >
-                        <Bell size={20} />
                       </NavLink>
                     </>
                   ) : (

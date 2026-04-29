@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ShoppingBag, Star } from "lucide-react";
+import { ArrowLeft, ShoppingBag, Star, Heart, Share2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
@@ -12,8 +12,18 @@ import { useAuthStore } from "../store/authStore";
 
 void motion;
 
+const FAVORITES_STORAGE_KEY = "favoriteMenuItems";
+
 const isMongoObjectId = (value) =>
   typeof value === "string" && /^[a-f\d]{24}$/i.test(value);
+
+const readFavorites = () => {
+  try {
+    return JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+};
 
 const ProductPage = () => {
   const { id } = useParams();
@@ -23,6 +33,7 @@ const ProductPage = () => {
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [isFavorite, setIsFavorite] = useState(false);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   useEffect(() => {
@@ -37,8 +48,14 @@ const ProductPage = () => {
           return;
         }
 
-        setProduct(payload?.product || null);
+        const productData = payload?.product || null;
+        setProduct(productData);
         setRelatedProducts(payload?.relatedProducts || []);
+        
+        if (productData) {
+          const favorites = readFavorites();
+          setIsFavorite(favorites.some((item) => item.productId === productData._id));
+        }
       } catch {
         if (!active) {
           return;
@@ -200,6 +217,51 @@ const ProductPage = () => {
     persist();
   };
 
+  const handleToggleFavorite = () => {
+    const favorites = readFavorites();
+    const nextFavorites = isFavorite
+      ? favorites.filter((item) => item.productId !== product._id)
+      : [
+          ...favorites,
+          {
+            productId: product._id,
+            name: product.name,
+            image: product.image,
+            price: product.price,
+          },
+        ];
+
+    localStorage.setItem(
+      FAVORITES_STORAGE_KEY,
+      JSON.stringify(nextFavorites),
+    );
+    setIsFavorite(!isFavorite);
+    toast.success(
+      isFavorite ? "Removed from favourites" : "Added to favourites",
+    );
+  };
+
+  const handleShare = async () => {
+    const productUrl = `${window.location.origin}/product/${product._id || "1"}`;
+    const shareData = {
+      title: product.name,
+      text: product.description || "Check out this dish from Delicial.",
+      url: productUrl,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+
+      await navigator.clipboard.writeText(shareData.url);
+      toast.success("Product link copied to clipboard");
+    } catch {
+      toast.error("Unable to share this item right now");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-stone-100">
       <Navbar />
@@ -303,6 +365,28 @@ const ProductPage = () => {
               >
                 <ShoppingBag size={18} /> Add to Cart
               </button>
+
+              <div className="mt-4 flex gap-3">
+                <button
+                  onClick={handleShare}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white py-3 font-semibold text-stone-700 hover:border-red-300 hover:bg-red-50 hover:text-red-600 transition"
+                  title="Share this product"
+                >
+                  <Share2 size={18} /> Share
+                </button>
+                <button
+                  onClick={handleToggleFavorite}
+                  className={`flex-1 inline-flex items-center justify-center gap-2 rounded-xl py-3 font-semibold transition ${
+                    isFavorite
+                      ? "bg-red-600 text-white hover:bg-red-700"
+                      : "border border-stone-300 bg-white text-stone-700 hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+                  }`}
+                  title={isFavorite ? "Remove from favourites" : "Add to favourites"}
+                >
+                  <Heart size={18} fill={isFavorite ? "currentColor" : "none"} /> 
+                  {isFavorite ? "Liked" : "Favourite"}
+                </button>
+              </div>
             </div>
           </motion.div>
         </section>

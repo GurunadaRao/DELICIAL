@@ -163,8 +163,8 @@ const Menu = () => {
         </div>
       </section>
 
-      {/* Sticky Filter Bar */}
-      <section className="sticky top-[88px] z-30 bg-surface/95 backdrop-blur-md border-b border-outline-variant py-4 shadow-sm transition-all duration-300">
+      {/* Filter Bar */}
+      <section className="bg-surface/95 backdrop-blur-md border-b border-outline-variant py-4 shadow-sm transition-all duration-300">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col md:flex-row gap-4 items-center">

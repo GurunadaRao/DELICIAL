@@ -70,45 +70,39 @@ function Contact() {
     }
 
     setIsSubmitting(true);
-    let backendSubmission = null;
     try {
       const response = await axios.post("/contact", form);
-      backendSubmission = response.data?.data || null;
+      const payload = response.data?.data || {};
+
+      toast.success("Message submitted. We will contact you soon.");
+
+      const supportSubmission = {
+        _id: payload?._id || `SUP${Date.now().toString().slice(-8)}`,
+        createdAt: payload?.createdAt || new Date().toISOString(),
+        status: "Open",
+        ...form,
+      };
+
+      const supportRequests = getJSON("supportRequests", []);
+      supportRequests.unshift(supportSubmission);
+      setJSON("supportRequests", supportRequests);
+
+      setForm({
+        name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
+      });
     } catch (error) {
       const message = getApiErrorMessage(
         error,
-        "Unable to save support request on server. Saved locally.",
+        "Unable to save support request on server.",
       );
       toast.error(message);
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const supportSubmission = {
-      _id: `SUP${Date.now().toString().slice(-8)}`,
-      createdAt: new Date().toISOString(),
-      status: "Open",
-      ...form,
-      ...(backendSubmission
-        ? {
-            _id: backendSubmission._id,
-            createdAt: backendSubmission.createdAt,
-            status: backendSubmission.status,
-          }
-        : {}),
-    };
-
-    const supportRequests = getJSON("supportRequests", []);
-    supportRequests.unshift(supportSubmission);
-    setJSON("supportRequests", supportRequests);
-
-    toast.success("Message submitted. We will contact you soon.");
-    setForm({
-      name: "",
-      email: "",
-      phone: "",
-      subject: "",
-      message: "",
-    });
-    setIsSubmitting(false);
   };
 
   return (

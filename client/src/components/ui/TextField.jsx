@@ -1,6 +1,6 @@
-import React from 'react';
+import React from "react";
 
-const TextField = ({ label, error, icon: Icon, className = '', ...props }) => {
+const TextField = ({ label, error, icon: Icon, className = "", ...props }) => {
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
       <div className="relative group">
@@ -11,13 +11,13 @@ const TextField = ({ label, error, icon: Icon, className = '', ...props }) => {
         )}
         <input
           id={props.id || label}
-          className={`peer h-16 w-full rounded-2xl border border-outline bg-surface ${Icon ? 'pl-12' : 'px-4'} pt-6 pb-2 text-on-surface outline-none transition-all placeholder:transparent focus:border-primary focus:border-2 ${error ? 'border-error' : ''}`}
+          className={`peer h-16 w-full rounded-[50px] border border-outline bg-surface ${Icon ? "pl-12" : "px-4"} pt-6 pb-2 text-on-surface outline-none transition-all placeholder:transparent focus:border-primary focus:border-2 ${error ? "border-error" : ""}`}
           placeholder=" "
           {...props}
         />
-        <label 
+        <label
           htmlFor={props.id || label}
-          className={`pointer-events-none absolute ${Icon ? 'left-12' : 'left-4'} top-1/2 -translate-y-1/2 text-on-surface-variant transition-all peer-placeholder-shown:text-base peer-focus:text-xs peer-focus:-translate-y-4 peer-focus:text-primary peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:-translate-y-4`}
+          className={`pointer-events-none absolute ${Icon ? "left-12" : "left-4"} top-1/2 -translate-y-1/2 text-on-surface-variant transition-all peer-placeholder-shown:text-base peer-focus:text-xs peer-focus:-translate-y-4 peer-focus:text-primary peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:-translate-y-4`}
         >
           {label}
         </label>

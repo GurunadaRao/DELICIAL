@@ -14,6 +14,7 @@ import {
   Users,
   Utensils,
   Info,
+  LayoutGrid,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -75,6 +76,8 @@ function Reservation() {
   const navigate = useNavigate();
   const location = useLocation();
   const defaultRestaurant = restaurants[0];
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const [form, setForm] = useState({
     restaurantId: defaultRestaurant.id,
     restaurantName: defaultRestaurant.name,
@@ -90,6 +93,68 @@ function Reservation() {
   const [step, setStep] = useState(1);
   const [pendingReservation, setPendingReservation] = useState(null);
   const [showPaymentInfo, setShowPaymentInfo] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const clearError = (field) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validateReservation = (targetStep = step) => {
+    const nextErrors = {};
+    const guestsCount = Number(form.guests);
+
+    if (targetStep >= 1 && !form.restaurantId) {
+      nextErrors.restaurantId = "Select a restaurant";
+    }
+
+    if (targetStep >= 2) {
+      if (!isNonEmpty(form.name) || form.name.trim().length < 2) {
+        nextErrors.name = "Enter your full name";
+      }
+      if (!isValidPhone10(form.phone)) {
+        nextErrors.phone = "Enter a valid 10-digit phone number";
+      }
+      if (!isValidEmail(form.email)) {
+        nextErrors.email = "Enter a valid email address";
+      }
+    }
+
+    if (targetStep >= 3) {
+      if (!form.date) {
+        nextErrors.date = "Select a date";
+      } else if (form.date < todayIso) {
+        nextErrors.date = "Date cannot be in the past";
+      }
+
+      if (!form.time) {
+        nextErrors.time = "Select a time";
+      } else if (form.date && form.time) {
+        const chosenDateTime = new Date(`${form.date}T${form.time}`);
+        if (Number.isNaN(chosenDateTime.getTime())) {
+          nextErrors.time = "Select a valid time";
+        } else if (chosenDateTime < new Date()) {
+          nextErrors.time = "Reservation time must be in the future";
+        }
+      }
+
+      if (!Number.isInteger(guestsCount) || guestsCount < 1) {
+        nextErrors.guests = "Guest count must be at least 1";
+      } else if (guestsCount > 20) {
+        nextErrors.guests = "Guest count cannot exceed 20";
+      }
+    }
+
+    if (targetStep >= 4 && form.notes.trim().length > 250) {
+      nextErrors.notes = "Special requests must be 250 characters or less";
+    }
+
+    return nextErrors;
+  };
 
   useEffect(() => {
     const user = getJSON("user", null);
@@ -112,26 +177,14 @@ function Reservation() {
     }
   }, [location.state, navigate]);
 
-  const validateCurrentStep = () => {
-    if (step === 1 && !form.restaurantId) return "Select a restaurant";
-    if (step === 2) {
-      if (!isNonEmpty(form.name)) return "Name is required";
-      if (!isValidPhone10(form.phone)) return "Valid phone required";
-      if (!isValidEmail(form.email)) return "Valid email required";
-    }
-    if (step === 3) {
-      if (!form.date) return "Select a date";
-      if (!form.time) return "Select a time";
-    }
-    return null;
-  };
-
   const handleNext = () => {
-    const err = validateCurrentStep();
-    if (err) {
-      toast.error(err);
+    const nextErrors = validateReservation(step);
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      toast.error(Object.values(nextErrors)[0]);
       return;
     }
+    setErrors({});
     setStep((s) => Math.min(5, s + 1));
   };
 
@@ -139,6 +192,12 @@ function Reservation() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const nextErrors = validateReservation(4);
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      toast.error(Object.values(nextErrors)[0]);
+      return;
+    }
     try {
       const response = await axios.post("/reservations", {
         ...form,
@@ -171,12 +230,24 @@ function Reservation() {
           {/* Progress Sidebar */}
           <div className="lg:col-span-3 space-y-6">
             <header>
-              <h1 className="text-3xl font-black text-on-surface tracking-tight">
-                Reservation
-              </h1>
-              <p className="text-on-surface-variant text-sm mt-1">
-                Book your table in 5 easy steps
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 className="text-3xl font-black text-on-surface tracking-tight">
+                    Reservation
+                  </h1>
+                  <p className="text-on-surface-variant text-sm mt-1">
+                    Book your table in 5 easy steps
+                  </p>
+                </div>
+                <Button
+                  variant="outlined"
+                  className="h-11 px-4 min-w-0"
+                  iconPrefix={Clock3}
+                  onClick={() => setStep(3)}
+                >
+                  Go to Schedule
+                </Button>
+              </div>
             </header>
 
             <nav className="space-y-2">
@@ -331,65 +402,96 @@ function Reservation() {
 
                 {step === 3 && (
                   <div className="space-y-6">
-                    <h2 className="text-2xl font-bold text-on-surface">
-                      Schedule
-                    </h2>
-                    <div className="grid md:grid-cols-3 gap-4">
-                      <TextField
-                        label="Date"
-                        icon={CalendarDays}
-                        type="date"
-                        value={form.date}
-                        onChange={(e) =>
-                          setForm((p) => ({ ...p, date: e.target.value }))
-                        }
-                        required
-                      />
-                      <TextField
-                        label="Time"
-                        icon={Clock3}
-                        type="time"
-                        value={form.time}
-                        onChange={(e) =>
-                          setForm((p) => ({ ...p, time: e.target.value }))
-                        }
-                        required
-                      />
-                      <TextField
-                        label="Guests"
-                        icon={Users}
-                        type="number"
-                        min="1"
-                        value={form.guests}
-                        onChange={(e) =>
-                          setForm((p) => ({ ...p, guests: e.target.value }))
-                        }
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-sm font-bold text-on-surface-variant">
-                        Occasion
+                    <div>
+                      <h2 className="text-2xl font-bold text-on-surface">
+                        Schedule
+                      </h2>
+                      <p className="text-sm text-on-surface-variant mt-1">
+                        Pick your reservation time and party size here.
                       </p>
-                      <div className="flex flex-wrap gap-2">
-                        {[
-                          "Casual Dining",
-                          "Birthday",
-                          "Anniversary",
-                          "Business",
-                          "Gathering",
-                        ].map((o) => (
-                          <Chip
-                            key={o}
-                            label={o}
-                            active={form.occasion === o}
-                            onClick={() =>
-                              setForm((p) => ({ ...p, occasion: o }))
-                            }
-                          />
-                        ))}
-                      </div>
                     </div>
+
+                    <Card
+                      variant="filled"
+                      className="border border-outline-variant space-y-5"
+                    >
+                      <div className="grid gap-4">
+                        <TextField
+                          label="Date"
+                          icon={CalendarDays}
+                          type="date"
+                          value={form.date}
+                          min={todayIso}
+                          error={errors.date}
+                          onChange={(e) =>
+                            setForm((p) => ({ ...p, date: e.target.value }))
+                          }
+                          onBlur={() => clearError("date")}
+                          required
+                        />
+                        <TextField
+                          label="Time"
+                          icon={Clock3}
+                          type="time"
+                          value={form.time}
+                          error={errors.time}
+                          onChange={(e) =>
+                            setForm((p) => ({ ...p, time: e.target.value }))
+                          }
+                          onBlur={() => clearError("time")}
+                          required
+                        />
+                        <TextField
+                          label="Guests"
+                          icon={Users}
+                          type="number"
+                          min="1"
+                          max="20"
+                          value={form.guests}
+                          error={errors.guests}
+                          onChange={(e) =>
+                            setForm((p) => ({ ...p, guests: e.target.value }))
+                          }
+                          onBlur={() => clearError("guests")}
+                          required
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <p className="text-sm font-bold text-on-surface-variant">
+                          Occasion
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {[
+                            "Casual Dining",
+                            "Birthday",
+                            "Anniversary",
+                            "Business",
+                            "Gathering",
+                          ].map((o) => (
+                            <Chip
+                              key={o}
+                              label={o}
+                              selected={form.occasion === o}
+                              onClick={() =>
+                                setForm((p) => ({ ...p, occasion: o }))
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-3xl bg-primary/5 border border-primary/10 p-4">
+                        <p className="text-sm text-on-surface-variant">
+                          Seating is assigned by the restaurant after your
+                          booking is confirmed.
+                        </p>
+                        <p className="mt-2 text-xs text-on-surface-variant">
+                          Special requests are optional and limited to 250
+                          characters.
+                        </p>
+                      </div>
+                    </Card>
                   </div>
                 )}
 
@@ -401,9 +503,12 @@ function Reservation() {
                     <TextArea
                       label="Special Requests"
                       value={form.notes}
+                      error={errors.notes}
+                      maxLength={250}
                       onChange={(e) =>
                         setForm((p) => ({ ...p, notes: e.target.value }))
                       }
+                      onBlur={() => clearError("notes")}
                       placeholder=" "
                     />
                   </div>
@@ -432,6 +537,11 @@ function Reservation() {
                         label="Guests"
                         value={`${form.guests} People`}
                         icon={Users}
+                      />
+                      <ReviewDetail
+                        label="Seating"
+                        value="Assigned by restaurant"
+                        icon={LayoutGrid}
                       />
                       <ReviewDetail
                         label="Contact"
