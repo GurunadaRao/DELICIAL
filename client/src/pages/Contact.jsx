@@ -1,239 +1,305 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
+  ExternalLink,
+  Facebook,
+  Instagram,
+  Loader2,
   Mail,
   MapPin,
   Phone,
   Send,
-  PhoneCall,
-  MessageSquare,
-  Clock,
+  Twitter,
 } from "lucide-react";
-import { toast } from "react-hot-toast";
-import { motion } from "framer-motion";
+import { Toaster, toast } from "react-hot-toast";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
-import Button from "../components/ui/Button";
-import TextField from "../components/ui/TextField";
-import TextArea from "../components/ui/TextArea";
-import Card from "../components/ui/Card";
-import {
-  isNonEmpty,
-  isValidEmail,
-  isValidPhone10,
-  normalizePhoneInput,
-} from "../utils/validators";
-import { getJSON, setJSON } from "../utils/storage";
+import { isNonEmpty, isValidEmail } from "../utils/validators";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
 
-void motion;
+const restaurantInfo = {
+  name: "Delicial",
+  address: "123 Culinary Avenue, New York, NY 10001",
+  phone: "+1 (555) 123-4567",
+  email: "hello@delicial.com",
+  instagram: "https://instagram.com/delicial",
+  facebook: "https://facebook.com/delicial",
+  twitter: "https://twitter.com/delicial",
+  hours: {
+    monday_thursday: "11:30 AM - 10:00 PM",
+    friday_saturday: "11:30 AM - 11:00 PM",
+    sunday: "10:00 AM - 9:00 PM (Brunch)",
+  },
+};
 
 function Contact() {
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
-    subject: "",
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
 
-  const handleChange = (key, value) => {
-    if (key === "phone") {
-      setForm((prev) => ({ ...prev, phone: normalizePhoneInput(value) }));
-      return;
+  const validateForm = () => {
+    const newErrors = {};
+    if (!isNonEmpty(formData.name)) newErrors.name = "Name is required";
+    if (!isNonEmpty(formData.email)) {
+      newErrors.email = "Email is required";
+    } else if (!isValidEmail(formData.email)) {
+      newErrors.email = "Email is invalid";
     }
-    setForm((prev) => ({ ...prev, [key]: value }));
+
+    return newErrors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      !isNonEmpty(form.name) ||
-      !isNonEmpty(form.email) ||
-      !isNonEmpty(form.subject) ||
-      !isNonEmpty(form.message)
-    ) {
-      toast.error("Please fill all required fields");
-      return;
-    }
-
-    if (!isValidEmail(form.email)) {
-      toast.error("Please enter a valid email address");
-      return;
-    }
-
-    if (form.phone && !isValidPhone10(form.phone)) {
-      toast.error("Phone number must be exactly 10 digits");
+    const newErrors = validateForm();
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      toast.error("Please fix the errors before submitting");
       return;
     }
 
     setIsSubmitting(true);
+
     try {
-      const response = await axios.post("/contact", form);
-      const payload = response.data?.data || {};
-
-      toast.success("Message submitted. We will contact you soon.");
-
-      const supportSubmission = {
-        _id: payload?._id || `SUP${Date.now().toString().slice(-8)}`,
-        createdAt: payload?.createdAt || new Date().toISOString(),
-        status: "Open",
-        ...form,
-      };
-
-      const supportRequests = getJSON("supportRequests", []);
-      supportRequests.unshift(supportSubmission);
-      setJSON("supportRequests", supportRequests);
-
-      setForm({
+      await axios.post("/contact", formData);
+      toast.success(
+        "Message sent successfully! We'll respond within 24 hours.",
+      );
+      setFormData({
         name: "",
         email: "",
         phone: "",
-        subject: "",
         message: "",
       });
+      setErrors({});
     } catch (error) {
-      const message = getApiErrorMessage(
-        error,
-        "Unable to save support request on server.",
+      toast.error(
+        getApiErrorMessage(error, "Something went wrong. Please try again."),
       );
-      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-surface-container">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(251,191,36,0.18),_transparent_30%),linear-gradient(180deg,_#fffaf2_0%,_#faf7f2_42%,_#f7f2ea_100%)]">
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: "#1c1917",
+            color: "#fff",
+          },
+          success: {
+            duration: 4000,
+            iconTheme: {
+              primary: "#10b981",
+              secondary: "#fff",
+            },
+          },
+        }}
+      />
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 pt-32 pb-12">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Header & Info Section */}
-          <div className="lg:col-span-5 space-y-8">
-            <header>
-              <motion.span
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-primary font-bold tracking-widest text-sm uppercase"
-              >
-                Get In Touch
-              </motion.span>
-              <motion.h1
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="text-5xl font-black text-on-surface mt-2 leading-tight"
-              >
-                Let's start a <span className="text-primary">conversation</span>
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="text-on-surface-variant mt-4 text-lg max-w-md"
-              >
-                Whether you have a question about our menu, need help with a
-                booking, or just want to say hi, we're here for you.
-              </motion.p>
-            </header>
+      <main className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8">
+        <section className="mb-12 text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.35em] text-amber-700">
+            Get In Touch
+          </p>
+          <h1 className="mt-4 text-4xl font-black tracking-tight text-stone-950 sm:text-5xl md:text-6xl">
+            Reservations, events, or just hello.
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base text-stone-600 sm:text-lg">
+            Reach out for reservations, private dining, or special requests.
+            We’ll get back to you within 24 hours.
+          </p>
+        </section>
 
-            <div className="grid gap-4">
-              <ContactInfoCard
-                icon={PhoneCall}
-                title="Call Us"
-                value="+1 (234) 567-890"
-                subtitle="Available 10 AM - 11 PM"
-              />
-              <ContactInfoCard
-                icon={Mail}
-                title="Email Us"
-                value="support@delicial.com"
-                subtitle="We usually reply within 2 hours"
-              />
-              <ContactInfoCard
-                icon={MapPin}
-                title="Visit Us"
-                value="Downtown Food Street, City Center"
-                subtitle="Open every day for lunch & dinner"
-              />
-            </div>
-          </div>
-
-          {/* Form Section */}
-          <div className="lg:col-span-7">
-            <Card variant="elevated" className="p-8 md:p-10 !rounded-[32px]">
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <TextField
-                    label="Full Name"
-                    icon={MessageSquare}
-                    value={form.name}
-                    onChange={(e) => handleChange("name", e.target.value)}
-                    required
-                  />
-                  <TextField
-                    label="Email Address"
-                    type="email"
-                    icon={Mail}
-                    value={form.email}
-                    onChange={(e) => handleChange("email", e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <TextField
-                    label="Phone Number"
-                    type="tel"
-                    icon={Phone}
-                    value={form.phone}
-                    onChange={(e) => handleChange("phone", e.target.value)}
-                    maxLength={10}
-                  />
-                  <TextField
-                    label="Subject"
-                    icon={Send}
-                    value={form.subject}
-                    onChange={(e) => handleChange("subject", e.target.value)}
-                    required
-                  />
-                </div>
-
-                <TextArea
-                  label="Your Message"
-                  value={form.message}
-                  onChange={(e) => handleChange("message", e.target.value)}
-                  required
-                />
-
-                <div className="pt-4">
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="w-full md:w-auto px-12"
-                    disabled={isSubmitting}
-                    iconPrefix={Send}
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+          <section className="space-y-6">
+            <InfoCard>
+              <div className="flex items-start gap-4">
+                <IconBubble icon={MapPin} />
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-lg font-semibold text-stone-950">
+                    Location
+                  </h2>
+                  <p className="mt-2 text-stone-600">
+                    {restaurantInfo.address}
+                  </p>
+                  <a
+                    href={`https://maps.google.com/?q=${encodeURIComponent(restaurantInfo.address)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 transition-colors hover:text-amber-800"
                   >
-                    {isSubmitting ? "Sending..." : "Send Message"}
-                  </Button>
+                    Get Directions <ExternalLink size={14} />
+                  </a>
                 </div>
-              </form>
-            </Card>
+              </div>
+              <div className="mt-6 overflow-hidden rounded-3xl border border-stone-200 bg-stone-100">
+                <div className="flex h-52 items-center justify-center bg-[linear-gradient(135deg,_rgba(120,53,15,0.12),_rgba(251,191,36,0.2))] px-6 text-center">
+                  <div>
+                    <MapPin className="mx-auto mb-3 text-amber-700" size={28} />
+                    <p className="text-sm font-medium text-stone-700">
+                      Map preview placeholder
+                    </p>
+                    <p className="mt-1 text-xs text-stone-500">
+                      Connect a maps API key to show the live location map.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </InfoCard>
 
-            <div className="mt-8 flex items-center gap-6 justify-center lg:justify-start px-4 text-on-surface-variant">
-              <div className="flex items-center gap-2">
-                <Clock size={16} />
-                <span className="text-sm">Average response: 2h</span>
+            <InfoCard>
+              <div className="space-y-5">
+                <ContactRow
+                  icon={Phone}
+                  label="Phone"
+                  value={restaurantInfo.phone}
+                  href={`tel:${restaurantInfo.phone}`}
+                />
+                <ContactRow
+                  icon={Mail}
+                  label="Email"
+                  value={restaurantInfo.email}
+                  href={`mailto:${restaurantInfo.email}`}
+                />
+                <div className="pt-3">
+                  <p className="mb-3 text-sm font-medium text-stone-500">
+                    Follow Us
+                  </p>
+                  <div className="flex gap-3">
+                    <SocialIcon
+                      href={restaurantInfo.instagram}
+                      icon={Instagram}
+                      label="Instagram"
+                    />
+                    <SocialIcon
+                      href={restaurantInfo.facebook}
+                      icon={Facebook}
+                      label="Facebook"
+                    />
+                    <SocialIcon
+                      href={restaurantInfo.twitter}
+                      icon={Twitter}
+                      label="Twitter"
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="w-1 h-1 bg-outline-variant rounded-full"></div>
-              <div className="flex items-center gap-2">
-                <MessageSquare size={16} />
-                <span className="text-sm">24/7 AI Chat available</span>
-              </div>
+            </InfoCard>
+
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <span className="font-semibold">
+                Private Events & Large Parties (8+ guests)
+              </span>
+              <p className="mt-1 text-amber-800">
+                Please mention your event details in the message below.
+              </p>
             </div>
-          </div>
+          </section>
+
+          <section>
+            <div className="rounded-[32px] border border-white/70 bg-white/90 p-6 shadow-[0_24px_70px_rgba(15,23,42,0.08)] backdrop-blur-sm sm:p-8">
+              <div className="mb-6">
+                <p className="text-xs font-bold uppercase tracking-[0.3em] text-amber-700">
+                  Contact Form
+                </p>
+                <h2 className="mt-3 text-2xl font-black text-stone-950 sm:text-3xl">
+                  Send us a message
+                </h2>
+                <p className="mt-2 text-sm text-stone-500">
+                  Use this form for questions, feedback, or general inquiries.
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    label="Full Name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="John Doe"
+                    error={errors.name}
+                  />
+                  <Field
+                    label="Email Address"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="john@example.com"
+                    error={errors.email}
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field
+                    label="Phone Number"
+                    name="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="+1 (555) 000-9999"
+                  />
+                  <div />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-stone-700">
+                    Message / Special Requests
+                  </label>
+                  <textarea
+                    name="message"
+                    rows="5"
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="Dietary restrictions, occasion, menu questions, or anything else..."
+                    className="w-full rounded-3xl border border-stone-200 bg-white px-4 py-3 text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-400 focus:ring-4 focus:ring-amber-100"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-600 to-orange-600 px-5 font-semibold text-white shadow-lg shadow-amber-500/20 transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="animate-spin" size={18} />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send size={18} />
+                      Send Message
+                    </>
+                  )}
+                </button>
+
+                <p className="text-center text-xs text-stone-400">
+                  We respect your privacy. Your information is never shared.
+                </p>
+              </form>
+            </div>
+          </section>
         </div>
       </main>
       <Footer />
@@ -241,27 +307,71 @@ function Contact() {
   );
 }
 
-function ContactInfoCard({ icon: Icon, title, value, subtitle }) {
-  void Icon;
-
+function InfoCard({ children }) {
   return (
-    <motion.div whileHover={{ scale: 1.02 }} className="group">
-      <Card
-        variant="filled"
-        className="flex items-center gap-6 p-6 !rounded-[24px] border border-transparent hover:border-primary/20 transition-all"
-      >
-        <div className="w-14 h-14 rounded-[18px] bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
-          <Icon size={24} />
-        </div>
-        <div>
-          <h3 className="text-on-surface-variant text-sm font-medium">
-            {title}
-          </h3>
-          <p className="text-on-surface text-lg font-bold">{value}</p>
-          <p className="text-on-surface-variant text-xs mt-0.5">{subtitle}</p>
-        </div>
-      </Card>
-    </motion.div>
+    <div className="overflow-hidden rounded-[28px] border border-white/70 bg-white/85 p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] backdrop-blur-sm">
+      {children}
+    </div>
+  );
+}
+
+function IconBubble({ icon: Icon }) {
+  return (
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+      <Icon size={20} />
+    </div>
+  );
+}
+
+function ContactRow({ icon: Icon, label, value, href }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+        <Icon size={18} />
+      </div>
+      <div>
+        <p className="text-xs font-medium text-stone-500">{label}</p>
+        <a
+          href={href}
+          className="font-semibold text-stone-950 transition hover:text-amber-700"
+        >
+          {value}
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, error, ...props }) {
+  return (
+    <div>
+      <label className="mb-1 block text-sm font-medium text-stone-700">
+        {label}
+      </label>
+      <input
+        {...props}
+        className={`h-12 w-full rounded-2xl border bg-white px-4 text-stone-900 outline-none transition placeholder:text-stone-400 focus:ring-4 focus:ring-amber-100 ${
+          error
+            ? "border-rose-300 focus:border-rose-400"
+            : "border-stone-200 focus:border-amber-400"
+        }`}
+      />
+      {error ? <p className="mt-1 text-xs text-rose-600">{error}</p> : null}
+    </div>
+  );
+}
+
+function SocialIcon({ href, icon: Icon, label }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      className="flex h-11 w-11 items-center justify-center rounded-2xl border border-stone-200 bg-white text-stone-600 transition hover:-translate-y-0.5 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
+    >
+      <Icon size={18} />
+    </a>
   );
 }
 

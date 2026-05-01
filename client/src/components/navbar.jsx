@@ -29,7 +29,7 @@ function Navbar() {
     { label: "Home", to: "/" },
     { label: "Menu", to: "/menu" },
     { label: "Checkout", to: "/checkout" },
-    { label: "Reservation", to: "/reservation" },
+    // { label: "Reservation", to: "/reservation" },
     { label: "About", to: "/about" },
     { label: "Contact", to: "/contact" },
   ];
@@ -80,6 +80,9 @@ function Navbar() {
                 {tab.label}
               </NavLink>
             ))}
+            <div className="px-5 py-2 rounded-xl text-sm font-bold border border-dashed border-outline-variant text-on-surface-variant/80">
+              Reservation Coming Soon
+            </div>
           </div>
 
           {/* Action Buttons */}
@@ -154,6 +157,9 @@ function Navbar() {
                       {tab.label}
                     </NavLink>
                   ))}
+                  <div className="col-span-2 flex items-center justify-center h-12 rounded-2xl text-sm font-bold border border-dashed border-outline-variant text-on-surface-variant/80 bg-surface">
+                    Reservation Coming Soon
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-3 rounded-full">

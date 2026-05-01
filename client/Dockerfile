@@ -1,15 +1,15 @@
-FROM node:20-slim AS build
-WORKDIR /app
+#stage 1: build the application
+FROM node:20-alpine AS build
+WORKDIR /src
 COPY package*.json ./
-RUN npm ci --include=optional --fetch-retries=5 --fetch-retry-factor=2 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
+RUN npm install
 COPY . .
 RUN npm run build
-# Production stage
-FROM nginx:alpine
 
-
-COPY --from=build /app/dist /usr/share/nginx/html
-
+#stage 2 : Runtime (smaller final image)
+FROM nginx:stable-alpine
+COPY --from=build /src/dist /usr/share/nginx/html
 
 EXPOSE 80
+
 CMD ["nginx", "-g", "daemon off;"]

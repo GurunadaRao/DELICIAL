@@ -16,6 +16,7 @@ import {
   paymentRoutes,
 } from "./src/presentation/routes/index.js";
 import { authRoutes } from "./src/modules/auth/index.js";
+import adminRoutes from "./src/presentation/routes/adminRoutes.js";
 import { swaggerSpec } from "./src/docs/swagger.js";
 
 dotenv.config();
@@ -119,6 +120,7 @@ app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/reservations", reservationRoutes);
 app.use("/api/v1/contact", contactRoutes);
 app.use("/api/v1/payments", paymentRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
 app.get("/health", (req, res) => {
   res.status(200).json({
