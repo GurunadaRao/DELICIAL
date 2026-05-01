@@ -13,9 +13,16 @@ import { useDashboardStats } from "../admin/hooks/useDashboardStats";
 import { useOrders } from "../admin/hooks/useOrders";
 
 function AdminDashboard() {
-  const { stats, loading: statsLoading, refresh: refreshStats } =
-    useDashboardStats(true);
-  const { orders, loading: ordersLoading, refresh: refreshOrders } = useOrders({
+  const {
+    stats,
+    loading: statsLoading,
+    refresh: refreshStats,
+  } = useDashboardStats(true);
+  const {
+    orders,
+    loading: ordersLoading,
+    refresh: refreshOrders,
+  } = useOrders({
     limit: 8,
   });
 
@@ -169,7 +176,13 @@ function AdminDashboard() {
   );
 }
 
-function StatCard({ title, value, icon: Icon, loading = false, variant = "default" }) {
+function StatCard({
+  title,
+  value,
+  icon: Icon,
+  loading = false,
+  variant = "default",
+}) {
   const variantColors = {
     default: "bg-red-50 text-red-600",
     warning: "bg-amber-50 text-amber-600",
@@ -179,7 +192,7 @@ function StatCard({ title, value, icon: Icon, loading = false, variant = "defaul
   return (
     <article className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
       <div className={`inline-flex rounded-lg ${variantColors[variant]} p-2`}>
-        <Icon size={18} />
+        {Icon({ size: 18 })}
       </div>
       <p className="mt-3 text-sm text-stone-500">{title}</p>
       {loading ? (
@@ -233,16 +246,12 @@ function OrderCard({ order }) {
         </div>
       </div>
       <div className="flex items-center gap-4 mt-2 text-sm text-stone-500 flex-wrap">
-        <span>
-          {order.customer?.name || "Guest"}
-        </span>
+        <span>{order.customer?.name || "Guest"}</span>
         <span>•</span>
         <span>{order.itemCount || 0} items</span>
         <span>•</span>
         <span>
-          {order.createdAt
-            ? new Date(order.createdAt).toLocaleString()
-            : "N/A"}
+          {order.createdAt ? new Date(order.createdAt).toLocaleString() : "N/A"}
         </span>
       </div>
     </div>
