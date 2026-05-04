@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
-import { productService } from "../application/services";
+import { productService } from "../services/productService";
 
 // UI Components
 import Button from "../components/ui/Button";

@@ -1,4 +1,4 @@
-import { productRepository } from "../../infrastructure/repositories";
+import { productRepository } from "../repositories/productRepository";
 
 export const productService = {
   async getMenuProducts() {

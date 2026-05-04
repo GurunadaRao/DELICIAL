@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { productService } from "../../application/services";
+import { productService } from "../services/productService";
 
 export const useMenuProducts = () => {
   const [menuItems, setMenuItems] = useState([]);

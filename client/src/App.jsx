@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import "./App.css";
 import LoadingPage from "./components/LoadingPage";
 import { dropdownRoutes } from "./pages/dropdownConfig";
 import { validateSession } from "./utils/auth";

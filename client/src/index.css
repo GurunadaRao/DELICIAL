@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;700;800&family=Julius+Sans+One&display=swap");
-
 @theme {
   --color-primary: #dc2626;
   --color-on-primary: #ffffff;
@@ -58,13 +56,14 @@ textarea {
 }
 
 .qr-menu-surface {
-  font-family: "Alegreya Sans", "Source Sans Pro", "Open Sans", sans-serif;
+  font-family:
+    "Alegreya Sans", "Google Sans", "Montserrat", "Open Sans", sans-serif;
 }
 
 .qr-menu-surface .qr-menu-kicker,
 .qr-menu-surface .qr-menu-section-title,
 .qr-menu-surface .qr-menu-title {
-  font-family: "Julius Sans One", "Alegreya Sans", sans-serif;
+  font-family: "Julius Sans One", "Alegreya Sans", "Google Sans", sans-serif;
 }
 
 .qr-menu-surface .qr-menu-title {

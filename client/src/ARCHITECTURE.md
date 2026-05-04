@@ -1,19 +1,18 @@
 # Client Architecture (3-Tier)
 
-This client follows a layered structure for scalability and testability.
+This client follows a lightweight layered structure for scalability and testability.
 
 ## Layers
 
-- presentation: React pages, components, and hooks that manage UI state and user interaction.
-- application: Use-case services that orchestrate business rules for the UI.
-- infrastructure: API clients, repositories, and data adapters that talk to external systems.
+- pages/components/hooks: React UI and UI state.
+- services: Use-case orchestration for the UI.
+- repositories: Data access and API-backed adapters.
 
 ## Current Product Flow
 
-- presentation/hooks/useMenuProducts.js
-- application/services/productService.js
-- infrastructure/repositories/productRepository.js
-- infrastructure/http/apiClient.js
+- hooks/useMenuProducts.js
+- services/productService.js
+- repositories/productRepository.js
 
 ## Rules
 

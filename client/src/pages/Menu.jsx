@@ -14,7 +14,7 @@ import {
   Candy,
   Filter,
 } from "lucide-react";
-import { useMenuProducts } from "../presentation/hooks";
+import { useMenuProducts } from "../hooks/useMenuProducts";
 
 // UI Components
 import Button from "../components/ui/Button";

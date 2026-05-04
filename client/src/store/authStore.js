@@ -8,7 +8,6 @@ const readStorageUser = () => {
     return null;
   }
 };
-
 export const useAuthStore = create((set) => ({
   user: null,
   token: null,

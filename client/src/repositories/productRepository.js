@@ -1,5 +1,5 @@
-import apiClient from "../http/apiClient";
-import { productsData } from "../../data/products";
+import apiClient from "../utils/axios";
+import { productsData } from "../data/products";
 
 const toProductEntity = (item, index) => ({
   _id: item._id || item.id || String(index + 1),

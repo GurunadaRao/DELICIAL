@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Leaf, Phone, X } from "lucide-react";
-import { useMenuProducts } from "../presentation/hooks";
+import { Leaf, X } from "lucide-react";
+import { useMenuProducts } from "../hooks/useMenuProducts";
 import Chip from "../components/ui/Chip";
 
 const restaurantMeta = {
@@ -185,33 +185,28 @@ export default function QrMenu() {
 
   return (
     <div className="qr-menu-surface min-h-screen bg-white text-stone-950">
-      <header className="sticky top-0 z-40 border-b border-stone-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="min-w-0">
-            <p className="qr-menu-kicker text-[11px] font-bold uppercase tracking-[0.32em] text-stone-500">
-              Public Menu
-            </p>
-            <h1 className="qr-menu-title truncate text-2xl font-light tracking-[0.28em] sm:text-3xl lg:text-4xl">
-              {restaurant.name}
-            </h1>
-            <p className="text-xs text-stone-500 sm:text-sm lg:text-base">
-              Public menu · Browse and order without signing in
-            </p>
-          </div>
+      <main className="mx-auto max-w-7xl px-4 pb-32 pt-5 sm:px-6 sm:pt-6 lg:px-8">
+        <section className="mb-6 rounded-[1.5rem] border border-stone-200 bg-white px-4 py-4 shadow-sm sm:px-5 sm:py-5">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.1rem] border border-stone-200 bg-stone-50">
+              <img
+                src="/logo.png"
+                alt="Delicial logo"
+                className="h-8 w-8 object-contain"
+              />
+            </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <a
-              href={`tel:${restaurant.phone}`}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-sm font-semibold text-stone-700 transition hover:border-stone-400"
-            >
-              <Phone size={16} />
-              Call
-            </a>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-stone-400">
+                Delicial
+              </p>
+              <h1 className="qr-menu-title truncate text-2xl font-light uppercase tracking-[0.28em] text-stone-950 sm:text-[2rem]">
+                MENU
+              </h1>
+            </div>
           </div>
-        </div>
-      </header>
+        </section>
 
-      <main className="mx-auto max-w-7xl px-4 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-8">
         {carouselItems.length > 0 ? (
           <section className="mt-4">
             {spotlightItem ? (

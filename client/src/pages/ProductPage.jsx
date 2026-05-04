@@ -5,7 +5,7 @@ import { ArrowLeft, ShoppingBag, Star, Heart, Share2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
-import { productService } from "../application/services";
+import { productService } from "../services/productService";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
 import { useAuthStore } from "../store/authStore";
@@ -51,10 +51,12 @@ const ProductPage = () => {
         const productData = payload?.product || null;
         setProduct(productData);
         setRelatedProducts(payload?.relatedProducts || []);
-        
+
         if (productData) {
           const favorites = readFavorites();
-          setIsFavorite(favorites.some((item) => item.productId === productData._id));
+          setIsFavorite(
+            favorites.some((item) => item.productId === productData._id),
+          );
         }
       } catch {
         if (!active) {
@@ -231,10 +233,7 @@ const ProductPage = () => {
           },
         ];
 
-    localStorage.setItem(
-      FAVORITES_STORAGE_KEY,
-      JSON.stringify(nextFavorites),
-    );
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(nextFavorites));
     setIsFavorite(!isFavorite);
     toast.success(
       isFavorite ? "Removed from favourites" : "Added to favourites",
@@ -381,9 +380,14 @@ const ProductPage = () => {
                       ? "bg-red-600 text-white hover:bg-red-700"
                       : "border border-stone-300 bg-white text-stone-700 hover:border-red-300 hover:bg-red-50 hover:text-red-600"
                   }`}
-                  title={isFavorite ? "Remove from favourites" : "Add to favourites"}
+                  title={
+                    isFavorite ? "Remove from favourites" : "Add to favourites"
+                  }
                 >
-                  <Heart size={18} fill={isFavorite ? "currentColor" : "none"} /> 
+                  <Heart
+                    size={18}
+                    fill={isFavorite ? "currentColor" : "none"}
+                  />
                   {isFavorite ? "Liked" : "Favourite"}
                 </button>
               </div>
