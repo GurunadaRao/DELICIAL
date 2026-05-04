@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Leaf, X } from "lucide-react";
 import { useMenuProducts } from "../hooks/useMenuProducts";
 import Chip from "../components/ui/Chip";
+import { getProductRouteId } from "../utils/productUtils";
 
 const restaurantMeta = {
   delicial: {
@@ -186,18 +187,18 @@ export default function QrMenu() {
   return (
     <div className="qr-menu-surface min-h-screen bg-white text-stone-950">
       <main className="mx-auto max-w-7xl px-4 pb-32 pt-5 sm:px-6 sm:pt-6 lg:px-8">
-       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-12">
-        <div className="bg-red-500 p-4">
-           <h1 className="qr-menu-title text-3xl font-light uppercase tracking-[0.18em] text-white sm:text-4xl lg:text-[2.75rem]">
-          Explore our cuilinary menu
-        </h1>
+        <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-12">
+          <div className="bg-red-500 p-4">
+            <h1 className="qr-menu-title text-3xl font-light uppercase tracking-[0.18em] text-white sm:text-4xl lg:text-[2.75rem]">
+              Explore our cuilinary menu
+            </h1>
+          </div>
+          <div className="  border border-stone-800 bg-stone-50 p-4  ">
+            <h1 className="qr-menu-title text-3xl font-light uppercase tracking-[0.18em] text-stone-950 sm:text-4xl lg:text-[2.75rem]">
+              DELCIAL
+            </h1>
+          </div>
         </div>
-       <div className="  border border-stone-800 bg-stone-50 p-4  ">
-     <h1 className="qr-menu-title text-3xl font-light uppercase tracking-[0.18em] text-stone-950 sm:text-4xl lg:text-[2.75rem]">
-          DELCIAL
-        </h1>
-       </div>
-       </div>
 
         {carouselItems.length > 0 ? (
           <section className="mt-4">
@@ -227,9 +228,9 @@ export default function QrMenu() {
                   const unavailable = item.isAvailable === false;
                   return (
                     <button
-                      key={`carousel-${item._id}-${index}`}
+                      key={`carousel-${item.slug || item._id || index}-${index}`}
                       type="button"
-                      onClick={() => openProductPage(item._id)}
+                      onClick={() => openProductPage(getProductRouteId(item))}
                       className="group flex w-[9rem] shrink-0 snap-start flex-col items-center text-center"
                     >
                       <div className="relative mb-3 flex h-28 w-28 items-center justify-center rounded-full border border-stone-200 bg-stone-50 p-2 shadow-sm transition group-hover:scale-[1.03]">
@@ -329,9 +330,11 @@ export default function QrMenu() {
                             const unavailable = item.isAvailable === false;
                             return (
                               <button
-                                key={item._id}
+                                key={item.slug || item._id}
                                 type="button"
-                                onClick={() => openProductPage(item._id)}
+                                onClick={() =>
+                                  openProductPage(getProductRouteId(item))
+                                }
                                 className="flex w-full items-center gap-2 text-left text-[15px] leading-5 text-stone-700 transition hover:text-stone-950 sm:text-base"
                               >
                                 <span

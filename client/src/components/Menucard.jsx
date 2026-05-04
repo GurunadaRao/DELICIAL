@@ -14,6 +14,7 @@ import { toast } from "react-hot-toast";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
 import { useAuthStore } from "../store/authStore";
+import { getProductRouteId } from "../utils/productUtils";
 
 // UI Components
 import Card from "./ui/Card";
@@ -28,6 +29,7 @@ const isMongoObjectId = (value) =>
 
 const MenuCard = ({
   id,
+  _id,
   name,
   price,
   desc,
@@ -41,12 +43,13 @@ const MenuCard = ({
 }) => {
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const routeProductId = getProductRouteId({ id, _id, name });
+  const cartProductId = _id || id || routeProductId;
 
   const saveLocalCart = () => {
     const cart = JSON.parse(localStorage.getItem("cart") || "[]");
-    const productId = id || name;
     const existingIndex = cart.findIndex(
-      (item) => item.productId === productId,
+      (item) => item.productId === cartProductId,
     );
 
     if (existingIndex >= 0) {
@@ -54,7 +57,7 @@ const MenuCard = ({
     } else {
       cart.push({
         id: `cart_${Date.now()}`,
-        productId,
+        productId: cartProductId,
         name,
         image: img || image,
         price,
@@ -74,10 +77,10 @@ const MenuCard = ({
       return;
     }
 
-    if (isMongoObjectId(id)) {
+    if (isMongoObjectId(cartProductId)) {
       try {
         await axios.post("/cart/items", {
-          productId: id,
+          productId: cartProductId,
           quantity: 1,
         });
       } catch (error) {
@@ -97,7 +100,7 @@ const MenuCard = ({
     <Card
       variant="elevated"
       className="group h-full flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2"
-      onClick={() => navigate(`/product/${id || "1"}`)}
+      onClick={() => routeProductId && navigate(`/product/${routeProductId}`)}
     >
       {/* Image Header */}
       <div className="relative aspect-video overflow-hidden">
@@ -170,7 +173,9 @@ const MenuCard = ({
             variant="tonal"
             onClick={(e) => {
               e.stopPropagation();
-              navigate(`/product/${id || "1"}`);
+              if (routeProductId) {
+                navigate(`/product/${routeProductId}`);
+              }
             }}
             title="View Details"
           />

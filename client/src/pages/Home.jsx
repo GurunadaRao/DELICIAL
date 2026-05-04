@@ -267,7 +267,9 @@ function Home() {
                         size="small"
                         className="bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-sm"
                         onClick={() =>
-                          navigate(`/product/${specialDishes[current]?._id}`)
+                          navigate(
+                            `/product/${specialDishes[current]?.slug || specialDishes[current]?._id}`,
+                          )
                         }
                       >
                         Order Now
@@ -311,7 +313,7 @@ function Home() {
             <motion.div
               animate={{ y: [0, -10, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -bottom-6 -left-6 z-20 bg-surface rounded-2xl p-4 shadow-xl border border-outline-variant flex items-center gap-4 hidden sm:flex"
+              className="absolute -bottom-6 -left-6 z-20 hidden items-center gap-4 rounded-2xl border border-outline-variant bg-surface p-4 shadow-xl sm:flex"
             >
               <div className="w-12 h-12 rounded-full bg-primary-container grid place-items-center text-on-primary-container">
                 <TrendingUp size={24} />

@@ -1,5 +1,12 @@
 import mongoose from "mongoose";
 
+const slugifyProductName = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 const optionSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
@@ -22,6 +29,7 @@ const reviewSchema = new mongoose.Schema(
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, unique: true },
+    slug: { type: String, required: true, trim: true, unique: true },
     price: { type: Number, required: true, min: 0 },
     originalPrice: { type: Number, min: 0, default: null },
     description: { type: String, required: true, trim: true },
@@ -56,5 +64,14 @@ const productSchema = new mongoose.Schema(
 productSchema.index({ category: 1 });
 productSchema.index({ isFeatured: 1 });
 productSchema.index({ isAvailable: 1, category: 1 });
+productSchema.index({ slug: 1 }, { unique: true });
+
+productSchema.pre("validate", function (next) {
+  if (!this.slug && this.name) {
+    this.slug = slugifyProductName(this.name);
+  }
+
+  next();
+});
 
 export default mongoose.model("Product", productSchema);

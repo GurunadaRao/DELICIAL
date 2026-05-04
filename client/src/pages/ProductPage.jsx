@@ -8,6 +8,7 @@ import Footer from "../components/Footer";
 import { productService } from "../services/productService";
 import axios from "../utils/axios";
 import { getApiErrorMessage } from "../utils/apiError";
+import { getProductRouteId } from "../utils/productUtils";
 import { useAuthStore } from "../store/authStore";
 
 void motion;
@@ -142,8 +143,10 @@ const ProductPage = () => {
               <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {relatedProducts.map((item) => (
                   <button
-                    key={item._id}
-                    onClick={() => navigate(`/product/${item._id}`)}
+                    key={item.slug || item._id}
+                    onClick={() =>
+                      navigate(`/product/${getProductRouteId(item)}`)
+                    }
                     className="text-left overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm hover:shadow-md"
                   >
                     <img
@@ -241,7 +244,7 @@ const ProductPage = () => {
   };
 
   const handleShare = async () => {
-    const productUrl = `${window.location.origin}/product/${product._id || "1"}`;
+    const productUrl = `${window.location.origin}/product/${getProductRouteId(product) || product._id || "1"}`;
     const shareData = {
       title: product.name,
       text: product.description || "Check out this dish from Delicial.",
@@ -403,8 +406,10 @@ const ProductPage = () => {
             <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {relatedProducts.map((item) => (
                 <button
-                  key={item._id}
-                  onClick={() => navigate(`/product/${item._id}`)}
+                  key={item.slug || item._id}
+                  onClick={() =>
+                    navigate(`/product/${getProductRouteId(item)}`)
+                  }
                   className="text-left overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm hover:shadow-md"
                 >
                   <img

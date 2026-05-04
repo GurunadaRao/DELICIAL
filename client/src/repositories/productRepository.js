@@ -1,23 +1,48 @@
 import apiClient from "../utils/axios";
 import { productsData } from "../data/products";
+import { resolveProductImageUrl } from "../data/productImageMap";
+import { slugifyProductName } from "../utils/productUtils";
 
 const toProductEntity = (item, index) => ({
-  _id: item._id || item.id || String(index + 1),
+  _id:
+    item._id ||
+    item.id ||
+    item.slug ||
+    slugifyProductName(item.name) ||
+    String(index + 1),
+  slug: item.slug || slugifyProductName(item.name),
   name: item.name,
   price: item.price,
+  originalPrice: item.originalPrice ?? null,
   description: item.description,
-  image: item.image,
+  longDescription: item.longDescription || "",
+  image: resolveProductImageUrl(item.image),
+  images: (item.images || []).map(resolveProductImageUrl),
   category: item.category,
   isVeg: item.isVeg,
   isSpicy: item.isSpicy,
   isChill: item.isChill,
   isSweet: item.isSweet,
+  preparationTime: item.preparationTime || "",
+  servingSize: item.servingSize || "",
+  calories: item.calories || "",
+  rating: item.rating ?? 0,
+  reviewCount: item.reviewCount ?? 0,
+  spiceLevel: item.spiceLevel || "",
+  allergens: item.allergens || [],
+  ingredients: item.ingredients || [],
+  customization: item.customization || {
+    spiceLevels: [],
+    sides: [],
+    extras: [],
+  },
+  reviews: item.reviews || [],
   isAvailable: item.isAvailable ?? true,
   isFeatured: item.isFeatured ?? index < 6,
 });
 
 const localProducts = productsData.map(toProductEntity);
-const useLocalFirst = import.meta.env.VITE_USE_LOCAL_PRODUCTS !== "false";
+const useLocalFirst = import.meta.env.VITE_USE_LOCAL_PRODUCTS === "true";
 
 export const productRepository = {
   async getAll() {
@@ -59,13 +84,16 @@ export const productRepository = {
 
   async getById(id) {
     const localProduct = localProducts.find(
-      (item) => String(item._id) === String(id),
+      (item) =>
+        String(item._id) === String(id) ||
+        String(item.slug) === String(id) ||
+        String(item.id) === String(id),
     );
     const localRelated = localProducts
       .filter(
         (item) =>
           item.category === localProduct?.category &&
-          item._id !== localProduct?._id,
+          String(item._id) !== String(localProduct?._id),
       )
       .slice(0, 4);
 

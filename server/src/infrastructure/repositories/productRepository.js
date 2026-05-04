@@ -1,4 +1,5 @@
 import Product from "../../../models/productModel.js";
+import mongoose from "mongoose";
 
 export const productRepository = {
   find(query, options = {}) {
@@ -13,7 +14,20 @@ export const productRepository = {
   },
 
   findById(id) {
-    return Product.findById(id);
+    const normalizedId = String(id || "").trim();
+
+    if (!normalizedId) {
+      return null;
+    }
+
+    const query = { slug: normalizedId };
+
+    if (mongoose.Types.ObjectId.isValid(normalizedId)) {
+      query.$or = [{ slug: normalizedId }, { _id: normalizedId }];
+      delete query.slug;
+    }
+
+    return Product.findOne(query);
   },
 
   findRelated(productId, category, limit = 3) {

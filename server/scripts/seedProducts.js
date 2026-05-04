@@ -2,6 +2,8 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import Product from "../models/productModel.js";
 import { productsData } from "../../client/src/data/products.js";
+import { resolveProductImageUrl } from "../../client/src/data/productImageMap.js";
+import { slugifyProductName } from "../../client/src/utils/productUtils.js";
 
 dotenv.config();
 
@@ -15,12 +17,13 @@ const seedProducts = async () => {
 
     const docs = productsData.map((item, index) => ({
       name: item.name,
+      slug: slugifyProductName(item.slug || item.name),
       price: item.price,
       originalPrice: item.originalPrice,
       description: item.description,
       longDescription: item.longDescription,
-      image: item.image,
-      images: item.images,
+      image: resolveProductImageUrl(item.image),
+      images: (item.images || []).map(resolveProductImageUrl),
       category: item.category,
       isVeg: item.isVeg,
       isSpicy: item.isSpicy,
@@ -40,10 +43,17 @@ const seedProducts = async () => {
       isAvailable: item.isAvailable ?? true,
     }));
 
-    await Product.deleteMany({});
-    await Product.insertMany(docs);
+    const operations = docs.map((doc) => ({
+      updateOne: {
+        filter: { name: doc.name },
+        update: { $set: doc },
+        upsert: true,
+      },
+    }));
 
-    console.log(`✅ Seed complete. Inserted ${docs.length} products.`);
+    await Product.bulkWrite(operations, { ordered: false });
+
+    console.log(`✅ Sync complete. Upserted ${docs.length} products.`);
     process.exit(0);
   } catch (error) {
     console.error("❌ Product seeding failed:", error.message);
