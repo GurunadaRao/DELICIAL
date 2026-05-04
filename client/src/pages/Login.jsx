@@ -107,6 +107,7 @@ function Login() {
       toast.success("Welcome to Delicial!");
       navigate("/");
     } catch (error) {
+      console.error("Google login failed:", error);
       const message = getApiErrorMessage(error, "Google login failed");
       toast.error(message);
     } finally {

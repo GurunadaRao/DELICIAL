@@ -116,7 +116,8 @@ function Signup() {
 
       toast.success("Google signup successful!");
       navigate("/");
-    } catch {
+    } catch (error) {
+      console.error("Google signup failed:", error);
       toast.error("Google connection failed");
     } finally {
       setIsGoogleLoading(false);

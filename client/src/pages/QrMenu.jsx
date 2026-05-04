@@ -186,81 +186,21 @@ export default function QrMenu() {
   return (
     <div className="qr-menu-surface min-h-screen bg-white text-stone-950">
       <main className="mx-auto max-w-7xl px-4 pb-32 pt-5 sm:px-6 sm:pt-6 lg:px-8">
-        <section className="mb-6 rounded-[1.5rem] border border-stone-200 bg-white px-4 py-4 shadow-sm sm:px-5 sm:py-5">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1.1rem] border border-stone-200 bg-stone-50">
-              <img
-                src="/logo.png"
-                alt="Delicial logo"
-                className="h-8 w-8 object-contain"
-              />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.34em] text-stone-400">
-                Delicial
-              </p>
-              <h1 className="qr-menu-title truncate text-2xl font-light uppercase tracking-[0.28em] text-stone-950 sm:text-[2rem]">
-                MENU
-              </h1>
-            </div>
-          </div>
-        </section>
+       <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-12">
+        <div className="bg-red-500 p-4">
+           <h1 className="qr-menu-title text-3xl font-light uppercase tracking-[0.18em] text-white sm:text-4xl lg:text-[2.75rem]">
+          Explore our cuilinary menu
+        </h1>
+        </div>
+       <div className="  border border-stone-800 bg-stone-50 p-4  ">
+     <h1 className="qr-menu-title text-3xl font-light uppercase tracking-[0.18em] text-stone-950 sm:text-4xl lg:text-[2.75rem]">
+          DELCIAL
+        </h1>
+       </div>
+       </div>
 
         {carouselItems.length > 0 ? (
           <section className="mt-4">
-            {spotlightItem ? (
-              <button
-                type="button"
-                onClick={() => openProductPage(spotlightItem._id)}
-                className="mb-5 w-full overflow-hidden rounded-[28px] border border-stone-200 bg-[radial-gradient(circle_at_top_left,_rgba(220,38,38,0.12),_transparent_42%),linear-gradient(135deg,#fff_0%,#fff8f4_100%)] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white p-1 shadow-sm">
-                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-stone-50">
-                      {spotlightItem.image ? (
-                        <img
-                          src={spotlightItem.image}
-                          alt={spotlightItem.name}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-stone-100 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-500">
-                          Dish
-                        </div>
-                      )}
-                    </div>
-
-                    <span className="absolute -right-1 -top-1 h-4 w-4 rounded-full border-2 border-white bg-red-500 shadow-sm" />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-red-500">
-                      House Pick
-                    </p>
-                    <h2 className="qr-menu-title truncate text-xl font-light uppercase tracking-[0.12em] text-stone-950 sm:text-2xl">
-                      {spotlightItem.name}
-                    </h2>
-                    <p className="mt-1 text-sm text-stone-500">
-                      {spotlightItem.category || "Chef's choice"} · Tap to open
-                      the item page
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 text-right">
-                    <p className="text-[11px] uppercase tracking-[0.22em] text-stone-400">
-                      From
-                    </p>
-                    <p className="text-2xl font-light text-red-500">
-                      {formatCurrency(spotlightItem.price)}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            ) : null}
-
             <div className="mb-3 flex items-end justify-between gap-3">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-stone-500">
