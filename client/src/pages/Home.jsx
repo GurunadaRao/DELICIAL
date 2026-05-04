@@ -542,8 +542,13 @@ function Home() {
           </div>
 
           <div className="mt-12 flex flex-wrap justify-center items-center gap-x-12 gap-y-6 opacity-40 grayscale">
-            <div className="flex items-center gap-2 font-black tracking-tighter text-2xl">
-              <Utensils /> DELICIAL
+            <div className="flex items-center gap-3 font-black tracking-tighter text-2xl">
+              <img
+                src="/logo.png"
+                alt="Delicial"
+                className="h-10 w-10 rounded-full object-cover shadow-sm"
+              />
+              DELICIAL
             </div>
             <div className="flex items-center gap-2 font-black tracking-tighter text-2xl">
               <MapPin /> LOCAL FOOD

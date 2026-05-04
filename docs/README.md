@@ -18,6 +18,7 @@ This folder contains product-level planning and system design documents for taki
 12. [Backend and API Production Guide](12-backend-api-production-guide.md)
 13. [Database Schemas](13-database-schemas.md)
 14. [Apps Script Email Integration](integrations/apps-script/README.md)
+15. [Current Implemented Features Overview](15-current-implemented-features-overview.md)
 
 ## How To Use
 

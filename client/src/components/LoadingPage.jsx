@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 
 void motion;
 
-const LoadingPage = ({ onLoadingComplete }) => {
+const LoadingPage = ({ onLoadingComplete = () => {} }) => {
   const [loadingText, setLoadingText] = useState(
     "Preparing your dining experience...",
   );
@@ -50,7 +50,7 @@ const LoadingPage = ({ onLoadingComplete }) => {
           className="mb-8"
         >
           <img
-            src="/delicial-logo.png"
+            src="/logo.png"
             alt="Delicial Logo"
             className="w-24 h-24 mx-auto rounded-full shadow-lg"
           />

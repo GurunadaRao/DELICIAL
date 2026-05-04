@@ -1,16 +1,55 @@
-version: "3.8"
 services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'mongosh --quiet --eval "db.adminCommand(''ping'').ok" | grep 1',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
   client:
-    build: ./client
+    build:
+      context: ./client
+      dockerfile: dockerFile
+    restart: unless-stopped
     ports:
       - "3000:80"
     depends_on:
-      - server
+      server:
+        condition: service_healthy
 
   server:
-    build: ./server
+    build:
+      context: ./server
+      dockerfile: DockerFile
+    restart: unless-stopped
     ports:
       - "5000:5000"
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
       - PORT=5000
-      - MONGO_URI=mongodb+srv://gurunadharao5718:1234567890@delicial.3rhwhcv.mongodb.net/?retryWrites=true&w=majority&appName=DELICIAL
+      - MONGO_URI=mongodb://mongo:27017/delicial
+      - NODE_ENV=production
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'node -e "fetch(''http://127.0.0.1:5000/health'').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"',
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  mongo-data:

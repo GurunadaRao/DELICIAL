@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { createElement, useMemo } from "react";
 import {
   BarChart3,
   Package,
@@ -192,7 +192,7 @@ function StatCard({
   return (
     <article className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
       <div className={`inline-flex rounded-lg ${variantColors[variant]} p-2`}>
-        {Icon({ size: 18 })}
+        {createElement(Icon, { size: 18 })}
       </div>
       <p className="mt-3 text-sm text-stone-500">{title}</p>
       {loading ? (

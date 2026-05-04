@@ -1,12 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import {
-  CircleUserRound,
-  Menu,
-  X,
-  ShoppingBag,
-  UtensilsCrossed,
-} from "lucide-react";
+import { CircleUserRound, Menu, X, ShoppingBag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthStore } from "../store/authStore";
 import Button from "./ui/Button";
@@ -28,8 +22,8 @@ function Navbar() {
   const navTabs = [
     { label: "Home", to: "/" },
     { label: "Menu", to: "/menu" },
+    { label: "Reservation", to: "/reservation" },
     { label: "Checkout", to: "/checkout" },
-    // { label: "Reservation", to: "/reservation" },
     { label: "About", to: "/about" },
     { label: "Contact", to: "/contact" },
   ];
@@ -55,9 +49,11 @@ function Navbar() {
             onClick={closeMenu}
             className="flex items-center gap-3 group"
           >
-            <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-on-primary group-hover:rotate-12 transition-transform">
-              <UtensilsCrossed size={22} />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Delicial"
+              className="h-10 w-10 rounded-2xl object-cover shadow-sm transition-transform group-hover:rotate-12"
+            />
             <span className="text-xl font-black text-on-surface tracking-tighter">
               Delicial
             </span>
@@ -80,9 +76,6 @@ function Navbar() {
                 {tab.label}
               </NavLink>
             ))}
-            <div className="px-5 py-2 rounded-xl text-sm font-bold border border-dashed border-outline-variant text-on-surface-variant/80">
-              Reservation Coming Soon
-            </div>
           </div>
 
           {/* Action Buttons */}
@@ -157,9 +150,6 @@ function Navbar() {
                       {tab.label}
                     </NavLink>
                   ))}
-                  <div className="col-span-2 flex items-center justify-center h-12 rounded-2xl text-sm font-bold border border-dashed border-outline-variant text-on-surface-variant/80 bg-surface">
-                    Reservation Coming Soon
-                  </div>
                 </div>
 
                 <div className="flex items-center gap-3 rounded-full">

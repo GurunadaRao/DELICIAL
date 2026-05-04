@@ -12,6 +12,7 @@ const toProductEntity = (item, index) => ({
   isSpicy: item.isSpicy,
   isChill: item.isChill,
   isSweet: item.isSweet,
+  isAvailable: item.isAvailable ?? true,
   isFeatured: item.isFeatured ?? index < 6,
 });
 

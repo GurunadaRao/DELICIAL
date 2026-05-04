@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Search as SearchIcon,
   LayoutDashboard,
@@ -55,20 +56,30 @@ const svgPaths = {
 
 const softSpringEasing = "cubic-bezier(0.25, 1.1, 0.4, 1)";
 
+const adminSections = new Set([
+  "overview",
+  "orders",
+  "menu",
+  "kitchen",
+  "inventory",
+  "customers",
+  "analytics",
+  "staff",
+  "settings",
+]);
+
+function getAdminSectionFromPathname(pathname) {
+  const match = pathname.match(/^\/admin(?:\/([^/]+))?/);
+  const section = match?.[1] || "overview";
+  return adminSections.has(section) ? section : "overview";
+}
+
 /* ----------------------------- Brand / Logos ----------------------------- */
 
 function InterfacesLogoSquare() {
   return (
-    <div className="aspect-[24/24] grow min-h-px min-w-px overflow-clip relative shrink-0">
-      <div className="absolute aspect-[24/16] left-0 right-0 top-1/2 -translate-y-1/2">
-        <svg className="block size-full" fill="none" viewBox="0 0 24 16">
-          <g>
-            <path d={svgPaths.p36880f80} fill="#FAFAFA" />
-            <path d={svgPaths.p355df480} fill="#FAFAFA" />
-            <path d={svgPaths.pfa0d600} fill="#FAFAFA" />
-          </g>
-        </svg>
-      </div>
+    <div className="size-8 overflow-hidden rounded-full bg-neutral-900">
+      <img src="/logo.png" alt="Delicial" className="size-full object-cover" />
     </div>
   );
 }
@@ -77,7 +88,7 @@ function BrandBadge() {
   return (
     <div className="relative shrink-0 w-full">
       <div className="flex items-center p-1 w-full">
-        <div className="h-10 w-8 flex items-center justify-center pl-2">
+        <div className="h-10 w-10 flex items-center justify-center pl-2">
           <InterfacesLogoSquare />
         </div>
         <div className="px-2 py-1">
@@ -931,13 +942,27 @@ function MenuSection({
 /* ========================= Main Layout ========================= */
 
 function TwoLevelSidebar() {
-  const [activeSection, setActiveSection] = useState("overview");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState(() =>
+    getAdminSectionFromPathname(location.pathname),
+  );
+
+  useEffect(() => {
+    setActiveSection(getAdminSectionFromPathname(location.pathname));
+  }, [location.pathname]);
+
+  const handleSectionChange = (section) => {
+    const nextSection = section || "overview";
+    setActiveSection(nextSection);
+    navigate(nextSection === "overview" ? "/admin" : `/admin/${nextSection}`);
+  };
 
   return (
     <div className="flex flex-row w-full h-screen">
       <IconNavigation
         activeSection={activeSection}
-        onSectionChange={setActiveSection}
+        onSectionChange={handleSectionChange}
       />
       <DetailSidebar activeSection={activeSection} />
     </div>

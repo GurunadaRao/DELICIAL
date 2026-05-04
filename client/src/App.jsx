@@ -11,6 +11,7 @@ import AuthRedirectRoute from "./components/AuthRedirectRoute";
 
 const Home = lazy(() => import("./pages/Home"));
 const Menu = lazy(() => import("./pages/Menu"));
+const QrMenu = lazy(() => import("./pages/QrMenu"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const PaymentPage = lazy(() => import("./components/Payment"));
@@ -106,9 +107,12 @@ function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/admin" element={<Dashboard />} />
+          <Route path="/admin/:section" element={<Dashboard />} />
           <Route path="/pay" element={<PaymentPage />} />
           <Route path="/" element={<Home />} />
           <Route path="/menu" element={<Menu />} />
+          <Route path="/qr-menu" element={<QrMenu />} />
+          <Route path="/public-menu" element={<QrMenu />} />
           <Route
             path="/login"
             element={

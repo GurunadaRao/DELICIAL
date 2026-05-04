@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createElement, useState } from "react";
 import {
   ExternalLink,
   Facebook,
@@ -318,7 +318,7 @@ function InfoCard({ children }) {
 function IconBubble({ icon: Icon }) {
   return (
     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-      {Icon({ size: 20 })}
+      {createElement(Icon, { size: 20 })}
     </div>
   );
 }
@@ -327,7 +327,7 @@ function ContactRow({ icon: Icon, label, value, href }) {
   return (
     <div className="flex items-center gap-3">
       <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-        {Icon({ size: 18 })}
+        {createElement(Icon, { size: 18 })}
       </div>
       <div>
         <p className="text-xs font-medium text-stone-500">{label}</p>
@@ -370,7 +370,7 @@ function SocialIcon({ href, icon: Icon, label }) {
       aria-label={label}
       className="flex h-11 w-11 items-center justify-center rounded-2xl border border-stone-200 bg-white text-stone-600 transition hover:-translate-y-0.5 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
     >
-      {Icon({ size: 18 })}
+      {createElement(Icon, { size: 18 })}
     </a>
   );
 }
