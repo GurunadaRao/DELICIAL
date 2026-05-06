@@ -6,6 +6,12 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import swaggerUi from "swagger-ui-express";
 import { randomUUID } from "crypto";
+import { logger } from "./src/shared/utils/logger.js";
+import {
+  getMetricsContentType,
+  getMetricsText,
+  recordHttpRequest,
+} from "./src/shared/monitoring/observability.js";
 import {
   cartRoutes,
   chatRoutes,
@@ -96,15 +102,24 @@ app.use((req, res, next) => {
   const start = Date.now();
   res.on("finish", () => {
     const durationMs = Date.now() - start;
-    console.log(
-      JSON.stringify({
-        requestId: req.requestId,
-        method: req.method,
-        path: req.path,
-        statusCode: res.statusCode,
-        durationMs,
-      }),
-    );
+    const route = req.route?.path
+      ? `${req.baseUrl || ""}${req.route.path}`
+      : req.originalUrl.split("?")[0];
+
+    recordHttpRequest({
+      method: req.method,
+      route,
+      statusCode: res.statusCode,
+      durationMs,
+    });
+
+    logger.info("http_request", {
+      requestId: req.requestId,
+      method: req.method,
+      path: req.originalUrl,
+      statusCode: res.statusCode,
+      durationMs,
+    });
   });
   next();
 });
@@ -144,6 +159,15 @@ app.get("/ready", (req, res) => {
   });
 });
 
+app.get("/metrics", async (req, res, next) => {
+  try {
+    res.set("Content-Type", getMetricsContentType());
+    res.send(await getMetricsText());
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Sample Route
 app.get("/", (req, res) => {
   res.send("✅ API is running...");
@@ -151,7 +175,14 @@ app.get("/", (req, res) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error("Error:", err);
+  logger.error("request_error", {
+    requestId: req.requestId,
+    method: req.method,
+    path: req.originalUrl,
+    message: err.message,
+    errorName: err.name,
+    errorCode: err.code || null,
+  });
 
   if (err.name === "ValidationError") {
     return res.status(400).json({
@@ -205,15 +236,23 @@ mongoose
     useUnifiedTopology: true,
   })
   .then(() => {
-    console.log("✅ MongoDB Connected");
+    logger.info("mongodb_connected", {
+      database: mongoose.connection.name,
+      host: mongoose.connection.host,
+    });
 
     // Start Server
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
+      logger.info("server_started", {
+        port: PORT,
+        url: `http://localhost:${PORT}`,
+      });
     });
   })
   .catch((err) => {
-    console.error("❌ MongoDB connection failed:", err.message);
+    logger.error("mongodb_connection_failed", {
+      message: err.message,
+    });
     process.exit(1);
   });

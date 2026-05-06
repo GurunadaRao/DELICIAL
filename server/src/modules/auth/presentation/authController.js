@@ -100,6 +100,23 @@ export const updateMe = async (req, res) => {
   }
 };
 
+export const saveFcmToken = async (req, res) => {
+  try {
+    const result = await authService.saveFcmToken(
+      req.user.id,
+      req.body?.fcmToken,
+    );
+    return ok(res, result, 200);
+  } catch (error) {
+    return fail(
+      res,
+      error.code || "FCM_TOKEN_SAVE_FAILED",
+      error.message || "Unable to save FCM token",
+      error.status || 500,
+    );
+  }
+};
+
 export const logout = async (req, res) => {
   try {
     const result = await authService.logout(req.user.id, req.auth?.payload);

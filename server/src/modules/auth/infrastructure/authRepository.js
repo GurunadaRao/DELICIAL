@@ -43,6 +43,16 @@ export const authRepository = {
     return AuthUser.findByIdAndUpdate(userId, profilePatch, { new: true });
   },
 
+  async updateFcmToken(userId, fcmToken) {
+    return AuthUser.findByIdAndUpdate(
+      userId,
+      {
+        fcmToken: String(fcmToken || "").trim(),
+      },
+      { new: true },
+    );
+  },
+
   async upsertGoogleUser(profile) {
     return AuthUser.findOneAndUpdate(
       { email: String(profile.email).toLowerCase() },

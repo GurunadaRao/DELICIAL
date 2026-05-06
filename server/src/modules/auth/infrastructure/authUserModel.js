@@ -44,6 +44,10 @@ const authUserSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    fcmToken: {
+      type: String,
+      default: "",
+    },
     refreshTokenHash: {
       type: String,
       default: null,

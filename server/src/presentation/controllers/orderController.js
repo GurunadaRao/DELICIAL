@@ -1,4 +1,6 @@
 import Order from "../../../models/orderModel.js";
+import { authRepository } from "../../modules/auth/infrastructure/authRepository.js";
+import { sendOrderPlacedPush } from "../../shared/notifications/fcmService.js";
 import { fail, ok } from "../../shared/utils/response.js";
 
 export const createOrder = async (req, res) => {
@@ -27,6 +29,14 @@ export const createOrder = async (req, res) => {
         paymentStatus || (paymentMethod === "online" ? "Paid" : "Pending"),
       orderItems,
       deliveryAddress: deliveryAddress || {},
+    });
+
+    const user = await authRepository.findUserById(req.user.id);
+    await sendOrderPlacedPush({
+      token: user?.fcmToken || "",
+      orderId: String(order._id),
+      totalAmount: order.totalAmount,
+      paymentStatus: order.paymentStatus,
     });
 
     return ok(

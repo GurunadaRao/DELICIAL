@@ -241,6 +241,29 @@ export const authService = {
     return this.sanitizeUser(user);
   },
 
+  async saveFcmToken(userId, fcmToken) {
+    const token = String(fcmToken || "").trim();
+
+    if (!token) {
+      const error = new Error("fcmToken is required");
+      error.status = 400;
+      error.code = "INVALID_FCM_TOKEN";
+      throw error;
+    }
+
+    const user = await authRepository.updateFcmToken(userId, token);
+    if (!user) {
+      const error = new Error("User not found");
+      error.status = 404;
+      error.code = "USER_NOT_FOUND";
+      throw error;
+    }
+
+    await authSessionStore.cacheUser(user);
+
+    return { fcmToken: user.fcmToken || token };
+  },
+
   async googleLogin(firebaseIdToken) {
     const googleProfile =
       await googleAuthService.exchangeFirebaseToken(firebaseIdToken);

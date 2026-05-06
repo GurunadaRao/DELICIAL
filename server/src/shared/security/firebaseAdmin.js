@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+import path from "path";
 import { env } from "../config/env.js";
 
 let firebaseAdmin = null;
@@ -6,7 +8,7 @@ let firebaseApp = null;
 const parseServiceAccountFromEnv = () => {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!raw) {
-    return null;
+    return parseServiceAccountFromFile();
   }
 
   try {
@@ -14,6 +16,27 @@ const parseServiceAccountFromEnv = () => {
   } catch (error) {
     console.warn(
       "Invalid FIREBASE_SERVICE_ACCOUNT_JSON. Falling back to default credentials.",
+      error?.message || error,
+    );
+    return null;
+  }
+};
+
+const parseServiceAccountFromFile = () => {
+  const rawPath = String(
+    process.env.FIREBASE_SERVICE_ACCOUNT_PATH || "",
+  ).trim();
+
+  if (!rawPath) {
+    return null;
+  }
+
+  try {
+    const resolvedPath = path.resolve(rawPath);
+    return JSON.parse(readFileSync(resolvedPath, "utf8"));
+  } catch (error) {
+    console.warn(
+      "Invalid FIREBASE_SERVICE_ACCOUNT_PATH. Falling back to default credentials.",
       error?.message || error,
     );
     return null;
