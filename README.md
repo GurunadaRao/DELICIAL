@@ -45,6 +45,7 @@ Primary user journeys include:
   - Security via Helmet
   - Rate limiting for write/chat endpoints
   - Structured request logging with request IDs
+  - Prometheus metrics at `/metrics`
   - Health (`/health`) and readiness (`/ready`) endpoints
 
 ## Tech Stack
@@ -68,6 +69,11 @@ Primary user journeys include:
 - Firebase Admin (Google auth verification)
 - Helmet + express-rate-limit
 - Upstash Redis (auth/session caching)
+
+### Observability
+
+- Prometheus scrapes `server:5000/metrics` in Docker Compose
+- Grafana is available at `http://localhost:3001` with the Prometheus datasource and starter dashboard pre-provisioned
 
 ## Monorepo Structure
 

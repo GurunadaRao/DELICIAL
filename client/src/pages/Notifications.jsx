@@ -3,12 +3,18 @@ import {
   Bell,
   CalendarCheck,
   CircleCheckBig,
+  Copy,
   Filter,
   ShoppingBag,
+  Smartphone,
+  BadgeInfo,
 } from "lucide-react";
+import toast from "react-hot-toast";
+import axios from "../utils/axios";
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
 import { getJSON } from "../utils/storage";
+import { requestFcmRegistrationToken } from "../utils/fcm";
 
 const FILTERS = [
   { id: "all", label: "All" },
@@ -42,6 +48,11 @@ const getStatusTone = (status) => {
 
 export default function Notifications() {
   const [activeFilter, setActiveFilter] = useState("all");
+  const [vapidKey, setVapidKey] = useState(
+    import.meta.env.VITE_FIREBASE_VAPID_KEY || "",
+  );
+  const [fcmToken, setFcmToken] = useState("");
+  const [isGeneratingToken, setIsGeneratingToken] = useState(false);
 
   const allActivities = useMemo(() => {
     const orders = getJSON("orderHistory", []).map((order) => ({
@@ -83,6 +94,33 @@ export default function Notifications() {
     (item) => item.type === "reservation",
   ).length;
 
+  const handleGenerateToken = async () => {
+    setIsGeneratingToken(true);
+    try {
+      const token = await requestFcmRegistrationToken(vapidKey);
+      setFcmToken(token);
+
+      try {
+        await navigator.clipboard.writeText(token);
+      } catch {
+        // Clipboard may be unavailable in some browsers; keep the token visible below.
+      }
+
+      try {
+        await axios.post("/auth/fcm-token", { fcmToken: token });
+        toast.success("FCM registration token saved and copied");
+      } catch {
+        toast.success("FCM registration token copied");
+        toast.error("Token was generated but could not be saved to the server");
+      }
+    } catch (error) {
+      console.error("Failed to generate FCM token:", error);
+      toast.error(error?.message || "Failed to generate FCM token");
+    } finally {
+      setIsGeneratingToken(false);
+    }
+  };
+
   return (
     <div className="app-page-bg">
       <Navbar />
@@ -119,6 +157,57 @@ export default function Notifications() {
             value={String(reservationCount)}
             icon={CalendarCheck}
           />
+        </section>
+
+        <section className="mt-6 rounded-3xl border border-black/10 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+            <div className="max-w-2xl space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+                <Smartphone size={14} /> FCM test token
+              </div>
+              <h2 className="text-2xl font-black text-stone-900">
+                Generate a registration token
+              </h2>
+              <p className="text-sm text-stone-600">
+                Paste your Firebase Web Push certificate key here, grant
+                notification permission, and the token will be copied to your
+                clipboard for testing.
+              </p>
+            </div>
+
+            <div className="grid gap-3 lg:min-w-[420px]">
+              <label className="text-sm font-semibold text-stone-700">
+                VAPID key
+                <input
+                  value={vapidKey}
+                  onChange={(e) => setVapidKey(e.target.value)}
+                  placeholder="Paste your VAPID key here"
+                  className="mt-2 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-sky-400 focus:bg-white"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={handleGenerateToken}
+                disabled={isGeneratingToken || !vapidKey.trim()}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-stone-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <BadgeInfo size={16} />
+                {isGeneratingToken ? "Generating..." : "Get FCM token"}
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-5 rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold text-stone-700">
+              <Copy size={15} /> Latest token
+            </div>
+            <textarea
+              readOnly
+              value={fcmToken}
+              placeholder="Your FCM registration token will appear here"
+              className="mt-3 min-h-[120px] w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-xs leading-6 text-stone-700 outline-none placeholder:text-stone-400"
+            />
+          </div>
         </section>
 
         <section className="mt-6 rounded-3xl border border-black/10 bg-white p-5 shadow-sm sm:p-6">

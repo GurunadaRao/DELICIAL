@@ -5,20 +5,20 @@ import { getFirestore } from "firebase/firestore";
 const firebaseConfig = {
   apiKey:
     import.meta.env.VITE_FIREBASE_API_KEY ||
-    "AIzaSyB4Bix7i3SaaZ0QIY_4DJvZCArOXxNOzes",
+    "AIzaSyAjdMDsv0w3isSY7JuqlKVrv9n4TuZSZL0",
   authDomain:
     import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ||
-    "delicial-625f2.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "delicial-625f2",
+    "delicial-5d7a0.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "delicial-5d7a0",
   storageBucket:
     import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ||
-    "delicial-625f2.firebasestorage.app",
+    "delicial-5d7a0.firebasestorage.app",
   messagingSenderId:
     import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "479716206182",
   appId:
     import.meta.env.VITE_FIREBASE_APP_ID ||
-    "1:479716206182:web:5e775d43530c28fe92afa7",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-Q0KWL9XN71",
+    "1:1091287370596:web:7900555cec5578e5400871",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-ZKMCDP8MF7",
 };
 
 export const firebaseApp = initializeApp(firebaseConfig);

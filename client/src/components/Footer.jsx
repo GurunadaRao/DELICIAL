@@ -9,7 +9,7 @@ import {
   Twitter,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-
+//this is the end
 const Footer = () => {
   return (
     <footer className="relative z-10 mt-8 w-full overflow-hidden pt-16 pb-8 px-4 sm:px-6 lg:px-10">

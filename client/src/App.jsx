@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
+import { Toaster, toast } from "react-hot-toast";
 import LoadingPage from "./components/LoadingPage";
 import { dropdownRoutes } from "./pages/dropdownConfig";
 import { validateSession } from "./utils/auth";
 import { useAuthStore } from "./store/authStore";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthRedirectRoute from "./components/AuthRedirectRoute";
+import { subscribeToForegroundFcmMessages } from "./utils/fcm";
 
 const Home = lazy(() => import("./pages/Home"));
 const Menu = lazy(() => import("./pages/Menu"));
@@ -62,6 +63,18 @@ function App() {
     validateSession();
     hydrateFromStorage();
 
+    let unsubscribeFcm = () => {};
+
+    subscribeToForegroundFcmMessages((payload) => {
+      const title = payload?.notification?.title || "New notification";
+      const body = payload?.notification?.body || "You have a new update.";
+      toast.success(`${title}: ${body}`);
+    })
+      .then((unsubscribe) => {
+        unsubscribeFcm = unsubscribe;
+      })
+      .catch(() => {});
+
     const hasVisited = localStorage.getItem("hasVisitedDelicial");
     if (!hasVisited) {
       localStorage.setItem("hasVisitedDelicial", "true");
@@ -71,6 +84,10 @@ function App() {
         setIsLoading(false);
       }, 2000);
     }
+
+    return () => {
+      unsubscribeFcm();
+    };
   }, [hydrateFromStorage]);
 
   if (isLoading) {
