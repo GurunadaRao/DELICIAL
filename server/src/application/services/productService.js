@@ -13,8 +13,18 @@ export const productService = {
       query.category = normalizedCategory;
     }
 
+    const parsedLimit = Number(limit);
+    const safeLimit = Number.isFinite(parsedLimit)
+      ? Math.min(Math.max(parsedLimit, 1), 100)
+      : undefined;
+
     if (normalizedSearch) {
-      query.name = { $regex: normalizedSearch, $options: "i" };
+      return productRepository.search(normalizedSearch, {
+        category: normalizedCategory,
+        isFeatured: featured === "true" ? true : undefined,
+        isAvailable: !shouldIncludeUnavailable,
+        limit: safeLimit,
+      });
     }
 
     if (featured === "true") {
@@ -24,11 +34,6 @@ export const productService = {
     if (!shouldIncludeUnavailable) {
       query.isAvailable = true;
     }
-
-    const parsedLimit = Number(limit);
-    const safeLimit = Number.isFinite(parsedLimit)
-      ? Math.min(Math.max(parsedLimit, 1), 100)
-      : undefined;
 
     return productRepository.find(query, {
       sort: { createdAt: -1 },

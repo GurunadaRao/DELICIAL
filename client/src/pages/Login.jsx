@@ -20,6 +20,7 @@ import { syncGoogleUserToFirestore } from "../utils/firebaseUserSync";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import Card from "../components/ui/Card";
+import GoogleSignInButton from "../components/ui/GoogleSignInButton";
 
 void motion;
 
@@ -249,24 +250,11 @@ function Login() {
               </div>
             </div>
 
-            <Button
-              type="button"
-              variant="outlined"
+            <GoogleSignInButton
               onClick={handleGoogleLogin}
               disabled={isGoogleLoading}
-              className="w-full h-14 !rounded-2xl border-2 hover:bg-surface-container transition-all"
-            >
-              <span className="inline-flex items-center justify-center gap-3 whitespace-nowrap">
-                <img
-                  src="https://www.svgrepo.com/show/475656/google-color.svg"
-                  className="h-5 w-5 shrink-0"
-                  alt="Google"
-                />
-                <span>
-                  {isGoogleLoading ? "Connecting..." : "Continue with Google"}
-                </span>
-              </span>
-            </Button>
+              label="Continue with Google"
+            />
 
             <footer className="mt-10 text-center">
               <p className="text-on-surface-variant font-medium">
